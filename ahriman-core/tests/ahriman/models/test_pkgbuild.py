@@ -49,7 +49,7 @@ def test_from_io(pkgbuild_ahriman: Pkgbuild, mocker: MockerFixture) -> None:
     """
     must correctly load from io
     """
-    load_mock = mocker.patch("ahriman.core.alpm.pkgbuild_parser.PkgbuildParser.parse",
+    load_mock = mocker.patch("ahriman.core.alpm.pkgbuild_parser.PkgbuildParser.__iter__",
                              return_value=iter(pkgbuild_ahriman.fields.values()))
     assert Pkgbuild.from_io(BytesIO(b"mock")) == pkgbuild_ahriman
     load_mock.assert_called_once_with()
@@ -59,7 +59,7 @@ def test_from_io_pkgbase(pkgbuild_ahriman: Pkgbuild, mocker: MockerFixture) -> N
     """
     must assign missing pkgbase if pkgname is presented
     """
-    mocker.patch("ahriman.core.alpm.pkgbuild_parser.PkgbuildParser.parse", side_effect=[
+    mocker.patch("ahriman.core.alpm.pkgbuild_parser.PkgbuildParser.__iter__", side_effect=[
         iter([value for key, value in pkgbuild_ahriman.fields.items() if key not in ("pkgbase",)]),
         iter([value for key, value in pkgbuild_ahriman.fields.items() if key not in ("pkgbase", "pkgname",)]),
         iter([value for key, value in pkgbuild_ahriman.fields.items()] + [PkgbuildPatch("pkgbase", "pkgbase")]),
@@ -74,7 +74,7 @@ def test_from_io_empty(pkgbuild_ahriman: Pkgbuild, mocker: MockerFixture) -> Non
     """
     must skip empty patches
     """
-    mocker.patch("ahriman.core.alpm.pkgbuild_parser.PkgbuildParser.parse",
+    mocker.patch("ahriman.core.alpm.pkgbuild_parser.PkgbuildParser.__iter__",
                  return_value=iter(list(pkgbuild_ahriman.fields.values()) + [PkgbuildPatch("", "")]))
     assert Pkgbuild.from_io(BytesIO(b"mock")) == pkgbuild_ahriman
 

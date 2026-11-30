@@ -20,7 +20,7 @@
 import shlex
 import tree_sitter_bash
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from enum import StrEnum
 from tree_sitter import Language, Node, Parser
 from typing import IO, cast
@@ -78,7 +78,7 @@ class PkgbuildNodeField(StrEnum):
     VALUE = "value"
 
 
-class PkgbuildParser(Iterable[PkgbuildPatch]):
+class PkgbuildParser(Iterator[PkgbuildPatch]):
     """
     PKGBUILD parser implementation in python
 
@@ -97,7 +97,7 @@ class PkgbuildParser(Iterable[PkgbuildPatch]):
     original source, with their formatting preserved. Assignments inside shell statements and control-flow nodes are
     extracted without checking whether those statements would run.
 
-    Each iteration parses the stored source independently, starting from the beginning.
+    Iteration and calls to ``parse()`` share the current position. Create a new parser to start from the beginning.
 
     Examples:
         Parse package assignments::
@@ -125,7 +125,7 @@ class PkgbuildParser(Iterable[PkgbuildPatch]):
         Args:
             stream(IO[bytes]): input PKGBUILD stream
         """
-        self._content = stream.read()
+        self._iterator = self._parse(stream.read())
 
     @staticmethod
     def text(node: Node) -> str:
@@ -260,6 +260,35 @@ class PkgbuildParser(Iterable[PkgbuildPatch]):
 
         return values
 
+    def _parse(self, content: bytes) -> Iterator[PkgbuildPatch]:
+        """
+        parse source and yield extracted entries
+
+        Args:
+            content(bytes): bytes content to parse
+
+        Yields:
+            PkgbuildPatch: parsed entries
+
+        Raises:
+            PkgbuildParserError: source contains invalid shell syntax
+        """
+        def walk(node: Node) -> Iterator[Node]:
+            yield node
+            for child in node.children:
+                yield from walk(child)
+
+        parser = Parser(Language(tree_sitter_bash.language()))
+        tree = parser.parse(content)
+
+        if tree.root_node.has_error:
+            error = next((node for node in walk(tree.root_node) if node.is_error or node.is_missing), tree.root_node)
+            raise PkgbuildParserError(
+                f"syntax error at line {error.start_point.row + 1}, column {error.start_point.column + 1}"
+            )
+
+        yield from self._read(tree.root_node, {})
+
     def _read(self, node: Node, values: dict[str | None, PkgbuildPatch]) -> Iterator[PkgbuildPatch]:
         """
         find assignments and functions in a syntax tree node
@@ -306,32 +335,6 @@ class PkgbuildParser(Iterable[PkgbuildPatch]):
                     ):
                         yield from self._read(child, values)
 
-    def parse(self) -> Iterator[PkgbuildPatch]:
-        """
-        parse source and yield extracted entries
-
-        Yields:
-            PkgbuildPatch: parsed entries
-
-        Raises:
-            PkgbuildParserError: source contains invalid shell syntax
-        """
-        def walk(node: Node) -> Iterator[Node]:
-            yield node
-            for child in node.children:
-                yield from walk(child)
-
-        parser = Parser(Language(tree_sitter_bash.language()))
-        tree = parser.parse(self._content)
-
-        if tree.root_node.has_error:
-            error = next((node for node in walk(tree.root_node) if node.is_error or node.is_missing), tree.root_node)
-            raise PkgbuildParserError(
-                f"syntax error at line {error.start_point.row + 1}, column {error.start_point.column + 1}"
-            )
-
-        yield from self._read(tree.root_node, {})
-
     def __iter__(self) -> Iterator[PkgbuildPatch]:
         """
         iterate over the parsed entries
@@ -339,4 +342,13 @@ class PkgbuildParser(Iterable[PkgbuildPatch]):
         Returns:
             Iterator[PkgbuildPatch]: parsed entries
         """
-        return self.parse()
+        return self
+
+    def __next__(self) -> PkgbuildPatch:
+        """
+        retrieve the next parsed entry
+
+        Returns:
+            PkgbuildPatch: next parsed entry
+        """
+        return next(self._iterator)

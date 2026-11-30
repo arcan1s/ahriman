@@ -13,16 +13,16 @@ def test_expand_array() -> None:
     must correctly expand array
     """
     parser = PkgbuildParser(BytesIO(b"array=(prefix{only}suffix)"))
-    assert list(parser.parse()) == [PkgbuildPatch("array", ["prefix{only}suffix"])]
+    assert list(parser) == [PkgbuildPatch("array", ["prefix{only}suffix"])]
 
     parser = PkgbuildParser(BytesIO(b"array=(prefix{first,second}suffix)"))
-    assert list(parser.parse()) == [PkgbuildPatch("array", ["prefixfirstsuffix", "prefixsecondsuffix"])]
+    assert list(parser) == [PkgbuildPatch("array", ["prefixfirstsuffix", "prefixsecondsuffix"])]
 
     parser = PkgbuildParser(BytesIO(br"array=(prefix{first\,second,third}suffix)"))
-    assert list(parser.parse()) == [PkgbuildPatch("array", ["prefixfirst,secondsuffix", "prefixthirdsuffix"])]
+    assert list(parser) == [PkgbuildPatch("array", ["prefixfirst,secondsuffix", "prefixthirdsuffix"])]
 
     parser = PkgbuildParser(BytesIO(b"""array=("prefix{first,second}suffix")"""))
-    assert list(parser.parse()) == [PkgbuildPatch("array", ["prefix{first,second}suffix"])]
+    assert list(parser) == [PkgbuildPatch("array", ["prefix{first,second}suffix"])]
 
     parser = PkgbuildParser(BytesIO(b"""array=(x"{a,b}" x'{a,b}' "{x,y}"{a,b})"""))
     assert list(parser) == [PkgbuildPatch("array", ["x{a,b}", "x{a,b}", "{x,y}a", "{x,y}b"])]
@@ -66,7 +66,7 @@ def test_parse_array() -> None:
     must parse array
     """
     parser = PkgbuildParser(BytesIO(b"var=(first second)"))
-    assert list(parser.parse()) == [PkgbuildPatch("var", ["first", "second"])]
+    assert list(parser) == [PkgbuildPatch("var", ["first", "second"])]
 
 
 def test_parse_array_escaped() -> None:
@@ -74,16 +74,16 @@ def test_parse_array_escaped() -> None:
     must correctly process quoted brackets
     """
     parser = PkgbuildParser(BytesIO(b"""var=(first "(" second)"""))
-    assert list(parser.parse()) == [PkgbuildPatch("var", ["first", "(", "second"])]
+    assert list(parser) == [PkgbuildPatch("var", ["first", "(", "second"])]
 
     parser = PkgbuildParser(BytesIO(b"""var=(first ")" second)"""))
-    assert list(parser.parse()) == [PkgbuildPatch("var", ["first", ")", "second"])]
+    assert list(parser) == [PkgbuildPatch("var", ["first", ")", "second"])]
 
     parser = PkgbuildParser(BytesIO(b"""var=(first ')' second)"""))
-    assert list(parser.parse()) == [PkgbuildPatch("var", ["first", ")", "second"])]
+    assert list(parser) == [PkgbuildPatch("var", ["first", ")", "second"])]
 
     parser = PkgbuildParser(BytesIO(b"""var=(first \\) second)"""))
-    assert list(parser.parse()) == [PkgbuildPatch("var", ["first", ")", "second"])]
+    assert list(parser) == [PkgbuildPatch("var", ["first", ")", "second"])]
 
 
 def test_parse_array_comment() -> None:
@@ -96,7 +96,7 @@ def test_parse_array_comment() -> None:
   '13975A70E63C361C73AE69EF6EEB81F8981C74C7'  # richard.guenther@gmail.com
   'D3A93CAD751C2AF4F8C7AD516C35B99309B5FA62'  # Jakub Jelinek <jakub@redhat.com>
 )"""))
-    assert list(parser.parse()) == [PkgbuildPatch("validpgpkeys", [
+    assert list(parser) == [PkgbuildPatch("validpgpkeys", [
         "F3691687D867B81B51CE07D9BBE43771487328A9",
         "86CFFCA918CF3AF47147588051E8B148A9999C34",
         "13975A70E63C361C73AE69EF6EEB81F8981C74C7",
@@ -110,7 +110,7 @@ def test_parse_array_exception() -> None:
     """
     parser = PkgbuildParser(BytesIO(b"var=(first second"))
     with pytest.raises(PkgbuildParserError):
-        list(parser.parse())
+        list(parser)
 
 
 def test_parse_function() -> None:
@@ -118,7 +118,7 @@ def test_parse_function() -> None:
     must parse function
     """
     parser = PkgbuildParser(BytesIO(b"var() { echo hello world; } "))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", "{ echo hello world; }")]
+    assert list(parser) == [PkgbuildPatch("var()", "{ echo hello world; }")]
 
 
 def test_parse_function_eof() -> None:
@@ -126,7 +126,7 @@ def test_parse_function_eof() -> None:
     must parse function with "}" at the end of the file
     """
     parser = PkgbuildParser(BytesIO(b"var() { echo hello world; }"))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", "{ echo hello world; }")]
+    assert list(parser) == [PkgbuildPatch("var()", "{ echo hello world; }")]
 
 
 def test_parse_function_escaped() -> None:
@@ -134,22 +134,22 @@ def test_parse_function_escaped() -> None:
     must parse function with bracket in quotes
     """
     parser = PkgbuildParser(BytesIO(b"""var() { echo "hello world {"; } """))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", """{ echo "hello world {"; }""")]
+    assert list(parser) == [PkgbuildPatch("var()", """{ echo "hello world {"; }""")]
 
     parser = PkgbuildParser(BytesIO(b"""var() { echo hello world "{"; } """))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", """{ echo hello world "{"; }""")]
+    assert list(parser) == [PkgbuildPatch("var()", """{ echo hello world "{"; }""")]
 
     parser = PkgbuildParser(BytesIO(b"""var() { echo "hello world }"; } """))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", """{ echo "hello world }"; }""")]
+    assert list(parser) == [PkgbuildPatch("var()", """{ echo "hello world }"; }""")]
 
     parser = PkgbuildParser(BytesIO(b"""var() { echo hello world "}"; } """))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", """{ echo hello world "}"; }""")]
+    assert list(parser) == [PkgbuildPatch("var()", """{ echo hello world "}"; }""")]
 
     parser = PkgbuildParser(BytesIO(b"""var() { echo hello world '}'; } """))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", """{ echo hello world '}'; }""")]
+    assert list(parser) == [PkgbuildPatch("var()", """{ echo hello world '}'; }""")]
 
     parser = PkgbuildParser(BytesIO(b"""var() { echo hello world \\}; } """))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", """{ echo hello world \\}; }""")]
+    assert list(parser) == [PkgbuildPatch("var()", """{ echo hello world \\}; }""")]
 
 
 def test_parse_function_exception() -> None:
@@ -158,11 +158,11 @@ def test_parse_function_exception() -> None:
     """
     parser = PkgbuildParser(BytesIO(b"var() echo hello world } "))
     with pytest.raises(PkgbuildParserError):
-        list(parser.parse())
+        list(parser)
 
     parser = PkgbuildParser(BytesIO(b"var() { echo hello world"))
     with pytest.raises(PkgbuildParserError):
-        list(parser.parse())
+        list(parser)
 
 
 def test_parse_function_inner_shell() -> None:
@@ -170,7 +170,7 @@ def test_parse_function_inner_shell() -> None:
     must parse function with inner shell
     """
     parser = PkgbuildParser(BytesIO(b"var() { { echo hello world; }; } "))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", "{ { echo hello world; }; }")]
+    assert list(parser) == [PkgbuildPatch("var()", "{ { echo hello world; }; }")]
 
 
 def test_parse_function_spaces() -> None:
@@ -178,7 +178,7 @@ def test_parse_function_spaces() -> None:
     must parse function with spaces before body
     """
     parser = PkgbuildParser(BytesIO(b"var()   { echo hello world; } "))
-    assert list(parser.parse()) == [PkgbuildPatch("var()", "{ echo hello world; }")]
+    assert list(parser) == [PkgbuildPatch("var()", "{ echo hello world; }")]
 
 
 def test_parse_token_comment() -> None:
@@ -190,7 +190,7 @@ def test_parse_token_comment() -> None:
     second=2
     #third=3
     """))
-    assert list(parser.parse()) == [
+    assert list(parser) == [
         PkgbuildPatch("first", "1"),
         PkgbuildPatch("second", "2"),
     ]
@@ -203,7 +203,7 @@ def test_parse(resource_path_root: Path) -> None:
     pkgbuild = resource_path_root / "models" / "pkgbuild"
     with pkgbuild.open("rb") as content:
         parser = PkgbuildParser(content)
-        assert list(parser.parse()) == [
+        assert list(parser) == [
             PkgbuildPatch("var", "value"),
             PkgbuildPatch("var", "value"),
             PkgbuildPatch("var", "value with space"),

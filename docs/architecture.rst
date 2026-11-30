@@ -433,7 +433,9 @@ package information, variable substitution, and fields for split packages.
 Parsing flow
 ~~~~~~~~~~~~
 
-#. The input is parsed with tree-sitter's Bash grammar. Syntax errors are reported as
+#. Constructing the parser reads the entire input stream into memory, but does not parse or validate it yet.
+#. The first call to ``next(parser)``, including through a loop or ``list(parser)``, parses the entire input with
+   tree-sitter's Bash grammar. Syntax errors are reported at this point as
    :class:`ahriman.core.exceptions.PkgbuildParserError` with a line and column before any fields are returned.
 #. Assignments and function definitions are read in source order. Each produces a
    :class:`ahriman.models.pkgbuild_patch.PkgbuildPatch` containing a field name and a string or list value.
@@ -446,6 +448,8 @@ Parsing flow
 #. When a field is accessed through the model, references to known string variables are substituted. The raw
    parsed fields still contain the original variable references.
 
+Fields are extracted lazily from the syntax tree, which is parsed once on the first iteration.
+
 Node types
 ~~~~~~~~~~
 
@@ -453,7 +457,6 @@ The result depends on the kind of syntax being parsed:
 
 .. list-table::
    :header-rows: 1
-   :widths: 28 72
 
    * - Node type
      - Behaviour
