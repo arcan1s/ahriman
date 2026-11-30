@@ -5,7 +5,9 @@ digraph G {
     rankdir = TB;
     node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontname=Helvetica,fontsize=10];
 
-    ahriman_application_ahriman [fillcolor="#884d3a",fontcolor="#ffffff",label="ahriman\.\napplication\.\nahriman"];
+    ahriman___main__ [fillcolor="#ac6249",fontcolor="#ffffff",label="ahriman\.\n__main__"];
+    ahriman_application [fillcolor="#f94a10",fontcolor="#ffffff",label="ahriman\.\napplication"];
+    ahriman_application_ahriman [fillcolor="#914830",fontcolor="#ffffff",label="ahriman\.\napplication\.\nahriman"];
     ahriman_application_application [fillcolor="blue",fontcolor="white",label="ahriman\.\napplication\.\napplication",shape="box"];
     ahriman_application_application_application [fillcolor="blue",fontcolor="white",label="ahriman\.\napplication\.\napplication\.\napplication",shape="box"];
     ahriman_application_application_application_packages [fillcolor="blue",fontcolor="white",label="ahriman\.\napplication\.\napplication\.\napplication_packages",shape="box"];
@@ -40,7 +42,7 @@ digraph G {
     ahriman_application_handlers_rollback [fillcolor="#6b3d2e",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nrollback"];
     ahriman_application_handlers_run [fillcolor="#8f513d",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nrun"];
     ahriman_application_handlers_search [fillcolor="#6b3d2e",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nsearch"];
-    ahriman_application_handlers_service_updates [fillcolor="#814937",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nservice_updates"];
+    ahriman_application_handlers_service_updates [fillcolor="#794534",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nservice_updates"];
     ahriman_application_handlers_setup [fillcolor="#724131",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nsetup"];
     ahriman_application_handlers_shell [fillcolor="#814937",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nshell"];
     ahriman_application_handlers_sign [fillcolor="#884d3a",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nsign"];
@@ -52,7 +54,7 @@ digraph G {
     ahriman_application_handlers_triggers [fillcolor="#8a452e",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\ntriggers"];
     ahriman_application_handlers_triggers_support_triggers_support [fillcolor="#9d5a43",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\ntriggers_support\.\ntriggers_support"];
     ahriman_application_handlers_unsafe_commands [fillcolor="#884d3a",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nunsafe_commands"];
-    ahriman_application_handlers_update [fillcolor="#8b3c22",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nupdate"];
+    ahriman_application_handlers_update [fillcolor="#93381a",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nupdate"];
     ahriman_application_handlers_users [fillcolor="#6b3d2e",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nusers"];
     ahriman_application_handlers_validate [fillcolor="#6b3d2e",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nvalidate"];
     ahriman_application_handlers_versions [fillcolor="#884d3a",fontcolor="#ffffff",label="ahriman\.\napplication\.\nhandlers\.\nversions"];
@@ -138,8 +140,9 @@ digraph G {
     ahriman_core_gitremote_remote_pull_trigger [fillcolor="blue",fontcolor="white",label="ahriman\.\ncore\.\ngitremote\.\nremote_pull_trigger",shape="box"];
     ahriman_core_gitremote_remote_push [fillcolor="#733926",fontcolor="#ffffff",label="ahriman\.\ncore\.\ngitremote\.\nremote_push"];
     ahriman_core_gitremote_remote_push_trigger [fillcolor="blue",fontcolor="white",label="ahriman\.\ncore\.\ngitremote\.\nremote_push_trigger",shape="box"];
-    ahriman_core_housekeeping [fillcolor="#a85438",fontcolor="#ffffff",label="ahriman\.\ncore\.\nhousekeeping"];
+    ahriman_core_housekeeping [fillcolor="#a15035",fontcolor="#ffffff",label="ahriman\.\ncore\.\nhousekeeping"];
     ahriman_core_housekeeping_archive_rotation_trigger [fillcolor="#914830",fontcolor="#ffffff",label="ahriman\.\ncore\.\nhousekeeping\.\narchive_rotation_trigger"];
+    ahriman_core_housekeeping_events_rotation_trigger [fillcolor="#914830",fontcolor="#ffffff",label="ahriman\.\ncore\.\nhousekeeping\.\nevents_rotation_trigger"];
     ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="#914830",fontcolor="#ffffff",label="ahriman\.\ncore\.\nhousekeeping\.\nlogs_rotation_trigger"];
     ahriman_core_http [fillcolor="blue",fontcolor="white",label="ahriman\.\ncore\.\nhttp",shape="box"];
     ahriman_core_http_sync_ahriman_client [fillcolor="blue",fontcolor="white",label="ahriman\.\ncore\.\nhttp\.\nsync_ahriman_client",shape="box"];
@@ -205,6 +208,7 @@ digraph G {
     ahriman_models_action [fillcolor="#f94a10",fontcolor="#ffffff",label="ahriman\.\nmodels\.\naction"];
     ahriman_models_aur_package [fillcolor="#db3b05",fontcolor="#ffffff",label="ahriman\.\nmodels\.\naur_package"];
     ahriman_models_auth_settings [fillcolor="#e75322",fontcolor="#ffffff",label="ahriman\.\nmodels\.\nauth_settings"];
+    ahriman_models_build_plan [fillcolor="#f3460c",fontcolor="#ffffff",label="ahriman\.\nmodels\.\nbuild_plan"];
     ahriman_models_build_status [fillcolor="#ef4006",fontcolor="#ffffff",label="ahriman\.\nmodels\.\nbuild_status"];
     ahriman_models_changes [fillcolor="#ef4006",fontcolor="#ffffff",label="ahriman\.\nmodels\.\nchanges"];
     ahriman_models_context_key [fillcolor="#c26647",fontcolor="#ffffff",label="ahriman\.\nmodels\.\ncontext_key"];
@@ -271,6 +275,7 @@ digraph G {
     ahriman_web_schemas_event_bus_filter_schema [fillcolor="blue",fontcolor="white",label="ahriman\.\nweb\.\nschemas\.\nevent_bus_filter_schema",shape="box"];
     ahriman_web_schemas_event_schema [fillcolor="#b0583a",fontcolor="#ffffff",label="ahriman\.\nweb\.\nschemas\.\nevent_schema"];
     ahriman_web_schemas_event_search_schema [fillcolor="blue",fontcolor="white",label="ahriman\.\nweb\.\nschemas\.\nevent_search_schema",shape="box"];
+    ahriman_web_schemas_events_rotate_schema [fillcolor="#b85c3d",fontcolor="#ffffff",label="ahriman\.\nweb\.\nschemas\.\nevents_rotate_schema"];
     ahriman_web_schemas_file_schema [fillcolor="#b85c3d",fontcolor="#ffffff",label="ahriman\.\nweb\.\nschemas\.\nfile_schema"];
     ahriman_web_schemas_hold_schema [fillcolor="#b85c3d",fontcolor="#ffffff",label="ahriman\.\nweb\.\nschemas\.\nhold_schema"];
     ahriman_web_schemas_info_schema [fillcolor="blue",fontcolor="white",label="ahriman\.\nweb\.\nschemas\.\ninfo_schema",shape="box"];
@@ -370,6 +375,8 @@ digraph G {
     tree_sitter [fillcolor="#b6539d",fontcolor="#ffffff",shape="folder"];
     tree_sitter_bash [fillcolor="#b65385",fontcolor="#ffffff",shape="folder"];
     urllib3 [fillcolor="#d31746",fontcolor="#ffffff",shape="folder"];
+    ahriman_application -> ahriman___main__ [fillcolor="#f94a10"];
+    ahriman_application_ahriman -> ahriman___main__ [fillcolor="#914830",minlen="2"];
     ahriman_application_application -> ahriman_application_handlers_add [fillcolor="blue",minlen="2",weight="2"];
     ahriman_application_application -> ahriman_application_handlers_archives [fillcolor="blue",minlen="2",weight="2"];
     ahriman_application_application -> ahriman_application_handlers_change [fillcolor="blue",minlen="2",weight="2"];
@@ -448,8 +455,9 @@ digraph G {
     ahriman_application_handlers_handler -> ahriman_application_handlers_versions [fillcolor="#9f2b04",weight="3"];
     ahriman_application_handlers_handler -> ahriman_application_handlers_web_web [fillcolor="#9f2b04",weight="3"];
     ahriman_application_handlers_triggers -> ahriman_application_handlers_triggers_support_triggers_support [fillcolor="#8a452e",weight="3"];
-    ahriman_application_handlers_update -> ahriman_application_handlers_add [fillcolor="#8b3c22",weight="3"];
-    ahriman_application_handlers_update -> ahriman_application_handlers_daemon [fillcolor="#8b3c22",weight="3"];
+    ahriman_application_handlers_update -> ahriman_application_handlers_add [fillcolor="#93381a",weight="3"];
+    ahriman_application_handlers_update -> ahriman_application_handlers_daemon [fillcolor="#93381a",weight="3"];
+    ahriman_application_handlers_update -> ahriman_application_handlers_rebuild [fillcolor="#93381a",weight="3"];
     ahriman_application_help_formatter -> ahriman_application_ahriman [fillcolor="#c26647",weight="2"];
     ahriman_application_interactive_shell -> ahriman_application_handlers_shell [fillcolor="#b0583a",minlen="2",weight="2"];
     ahriman_application_lock -> ahriman_application_handlers_handler [fillcolor="#82412b",minlen="2",weight="2"];
@@ -686,6 +694,7 @@ digraph G {
     ahriman_core_configuration -> ahriman_core_gitremote_remote_push [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_configuration -> ahriman_core_gitremote_remote_push_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_configuration -> ahriman_core_housekeeping_archive_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
+    ahriman_core_configuration -> ahriman_core_housekeeping_events_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_configuration -> ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_configuration -> ahriman_core_http_sync_http_client [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_configuration -> ahriman_core_log_http_log_handler [fillcolor="blue",minlen="2",weight="2"];
@@ -887,6 +896,7 @@ digraph G {
     ahriman_core_gitremote_remote_push -> ahriman_core_gitremote_remote_push_trigger [fillcolor="#733926",weight="3"];
     ahriman_core_gitremote_remote_push_trigger -> ahriman_core_gitremote [fillcolor="blue",weight="3"];
     ahriman_core_housekeeping_archive_rotation_trigger -> ahriman_core_housekeeping [fillcolor="#914830",weight="3"];
+    ahriman_core_housekeeping_events_rotation_trigger -> ahriman_core_housekeeping [fillcolor="#914830",weight="3"];
     ahriman_core_housekeeping_logs_rotation_trigger -> ahriman_core_housekeeping [fillcolor="#914830",weight="3"];
     ahriman_core_http -> ahriman_application_application_workers_remote_updater [fillcolor="blue",minlen="3"];
     ahriman_core_http -> ahriman_core_alpm_pacman_database [fillcolor="blue",minlen="2",weight="2"];
@@ -1004,6 +1014,7 @@ digraph G {
     ahriman_core_status -> ahriman_core_distributed_distributed_system [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_status -> ahriman_core_gitremote_remote_push [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_status -> ahriman_core_gitremote_remote_push_trigger [fillcolor="blue",minlen="2",weight="2"];
+    ahriman_core_status -> ahriman_core_housekeeping_events_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_status -> ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_status -> ahriman_core_log_http_log_handler [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_status -> ahriman_core_report_remote_call [fillcolor="blue",minlen="2",weight="2"];
@@ -1042,11 +1053,11 @@ digraph G {
     ahriman_core_support_pkgbuild_pkgbuild_generator -> ahriman_core_support_package_creator [fillcolor="#c84c23",weight="3"];
     ahriman_core_support_pkgbuild_pkgbuild_generator -> ahriman_core_support_pkgbuild_keyring_generator [fillcolor="#c84c23",minlen="0",weight="4"];
     ahriman_core_support_pkgbuild_pkgbuild_generator -> ahriman_core_support_pkgbuild_mirrorlist_generator [fillcolor="#c84c23",minlen="0",weight="4"];
-    ahriman_core_tree -> ahriman_application_application_application [fillcolor="#d63d0b",minlen="3"];
     ahriman_core_tree -> ahriman_application_application_updates_iterator [fillcolor="#d63d0b",minlen="3"];
     ahriman_core_tree -> ahriman_application_application_workers_local_updater [fillcolor="#d63d0b",minlen="3"];
     ahriman_core_tree -> ahriman_application_application_workers_remote_updater [fillcolor="#d63d0b",minlen="3"];
     ahriman_core_tree -> ahriman_application_handlers_structure [fillcolor="#d63d0b",minlen="3"];
+    ahriman_core_tree -> ahriman_core_formatters_update_printer [fillcolor="#d63d0b",minlen="2",weight="2"];
     ahriman_core_triggers -> ahriman_application_handlers_validate [fillcolor="blue",minlen="3"];
     ahriman_core_triggers -> ahriman_application_handlers_web_web [fillcolor="blue",minlen="3"];
     ahriman_core_triggers -> ahriman_core_archive_archive_trigger [fillcolor="blue",minlen="2",weight="2"];
@@ -1054,6 +1065,7 @@ digraph G {
     ahriman_core_triggers -> ahriman_core_gitremote_remote_pull_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_triggers -> ahriman_core_gitremote_remote_push_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_triggers -> ahriman_core_housekeeping_archive_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
+    ahriman_core_triggers -> ahriman_core_housekeeping_events_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_triggers -> ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_triggers -> ahriman_core_report_report_trigger [fillcolor="blue",minlen="2",weight="2"];
     ahriman_core_triggers -> ahriman_core_repository_repository_properties [fillcolor="blue",minlen="2",weight="2"];
@@ -1157,6 +1169,11 @@ digraph G {
     ahriman_models_auth_settings -> ahriman_core_auth_mapping [fillcolor="#e75322",minlen="3"];
     ahriman_models_auth_settings -> ahriman_core_auth_oauth [fillcolor="#e75322",minlen="3"];
     ahriman_models_auth_settings -> ahriman_core_auth_pam [fillcolor="#e75322",minlen="3"];
+    ahriman_models_build_plan -> ahriman_application_application_application [fillcolor="#f3460c",minlen="3"];
+    ahriman_models_build_plan -> ahriman_application_application_application_repository [fillcolor="#f3460c",minlen="3"];
+    ahriman_models_build_plan -> ahriman_application_handlers_rebuild [fillcolor="#f3460c",minlen="3"];
+    ahriman_models_build_plan -> ahriman_application_handlers_service_updates [fillcolor="#f3460c",minlen="3"];
+    ahriman_models_build_plan -> ahriman_core_formatters_update_printer [fillcolor="#f3460c",minlen="3"];
     ahriman_models_build_status -> ahriman_application_handlers_archives [fillcolor="#ef4006",minlen="3"];
     ahriman_models_build_status -> ahriman_application_handlers_copy [fillcolor="#ef4006",minlen="3"];
     ahriman_models_build_status -> ahriman_application_handlers_rebuild [fillcolor="#ef4006",minlen="3"];
@@ -1266,6 +1283,7 @@ digraph G {
     ahriman_models_package -> ahriman_core_gitremote_remote_push [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_gitremote_remote_push_trigger [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_housekeeping_archive_rotation_trigger [fillcolor="#952803",minlen="3"];
+    ahriman_models_package -> ahriman_core_housekeeping_events_rotation_trigger [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_report_console [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_report_email [fillcolor="#952803",minlen="3"];
@@ -1292,6 +1310,7 @@ digraph G {
     ahriman_models_package -> ahriman_core_upload_s3 [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_upload_upload [fillcolor="#952803",minlen="3"];
     ahriman_models_package -> ahriman_core_upload_upload_trigger [fillcolor="#952803",minlen="3"];
+    ahriman_models_package -> ahriman_models_build_plan [fillcolor="#952803",weight="2"];
     ahriman_models_package -> ahriman_models_counters [fillcolor="#952803",weight="2"];
     ahriman_models_package -> ahriman_models_repository_stats [fillcolor="#952803",weight="2"];
     ahriman_models_package -> ahriman_models_result [fillcolor="#952803",weight="2"];
@@ -1433,6 +1452,7 @@ digraph G {
     ahriman_models_repository_id -> ahriman_core_gitremote_remote_pull_trigger [fillcolor="#f94a10",minlen="3"];
     ahriman_models_repository_id -> ahriman_core_gitremote_remote_push_trigger [fillcolor="#f94a10",minlen="3"];
     ahriman_models_repository_id -> ahriman_core_housekeeping_archive_rotation_trigger [fillcolor="#f94a10",minlen="3"];
+    ahriman_models_repository_id -> ahriman_core_housekeeping_events_rotation_trigger [fillcolor="#f94a10",minlen="3"];
     ahriman_models_repository_id -> ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="#f94a10",minlen="3"];
     ahriman_models_repository_id -> ahriman_core_log_http_log_handler [fillcolor="#f94a10",minlen="3"];
     ahriman_models_repository_id -> ahriman_core_log_log_loader [fillcolor="#f94a10",minlen="3"];
@@ -1495,6 +1515,7 @@ digraph G {
     ahriman_models_result -> ahriman_core_gitremote_remote_push [fillcolor="#f94306",minlen="3"];
     ahriman_models_result -> ahriman_core_gitremote_remote_push_trigger [fillcolor="#f94306",minlen="3"];
     ahriman_models_result -> ahriman_core_housekeeping_archive_rotation_trigger [fillcolor="#f94306",minlen="3"];
+    ahriman_models_result -> ahriman_core_housekeeping_events_rotation_trigger [fillcolor="#f94306",minlen="3"];
     ahriman_models_result -> ahriman_core_housekeeping_logs_rotation_trigger [fillcolor="#f94306",minlen="3"];
     ahriman_models_result -> ahriman_core_report_console [fillcolor="#f94306",minlen="3"];
     ahriman_models_result -> ahriman_core_report_email [fillcolor="#f94306",minlen="3"];
@@ -1591,6 +1612,7 @@ digraph G {
     ahriman_web_apispec -> ahriman_web_schemas_event_bus_filter_schema [fillcolor="#ef4006",minlen="2",weight="2"];
     ahriman_web_apispec -> ahriman_web_schemas_event_schema [fillcolor="#ef4006",minlen="2",weight="2"];
     ahriman_web_apispec -> ahriman_web_schemas_event_search_schema [fillcolor="#ef4006",minlen="2",weight="2"];
+    ahriman_web_apispec -> ahriman_web_schemas_events_rotate_schema [fillcolor="#ef4006",minlen="2",weight="2"];
     ahriman_web_apispec -> ahriman_web_schemas_file_schema [fillcolor="#ef4006",minlen="2",weight="2"];
     ahriman_web_apispec -> ahriman_web_schemas_hold_schema [fillcolor="#ef4006",minlen="2",weight="2"];
     ahriman_web_apispec -> ahriman_web_schemas_info_schema [fillcolor="#ef4006",minlen="2",weight="2"];
@@ -1759,6 +1781,7 @@ digraph G {
     ahriman_web_schemas_event_bus_filter_schema -> ahriman_web_schemas [fillcolor="blue",weight="3"];
     ahriman_web_schemas_event_schema -> ahriman_web_schemas [fillcolor="#b0583a",weight="3"];
     ahriman_web_schemas_event_search_schema -> ahriman_web_schemas [fillcolor="blue",weight="3"];
+    ahriman_web_schemas_events_rotate_schema -> ahriman_web_schemas [fillcolor="#b85c3d",weight="3"];
     ahriman_web_schemas_file_schema -> ahriman_web_schemas [fillcolor="#b85c3d",weight="3"];
     ahriman_web_schemas_hold_schema -> ahriman_web_schemas [fillcolor="#b85c3d",weight="3"];
     ahriman_web_schemas_info_schema -> ahriman_web_schemas [fillcolor="blue",weight="3"];
