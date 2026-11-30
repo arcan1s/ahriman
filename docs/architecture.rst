@@ -426,20 +426,85 @@ There are several supported synchronization providers, currently they are ``rsyn
 PKGBUILD parsing
 ^^^^^^^^^^^^^^^^
 
-The application uses the tree-sitter bash grammar in ``ahriman.core.alpm.pkgbuild_parser.PkgbuildParser`` to process
-PKGBUILDs without executing them. It extracts assignment and function nodes from the syntax tree and preserves function
-bodies from the original source.
+The :class:`ahriman.core.alpm.pkgbuild_parser.PkgbuildParser` extracts assignments and functions from a PKGBUILD
+without executing shell code. The resulting fields are used by :class:`ahriman.models.pkgbuild.Pkgbuild` to provide
+package information, variable substitution, and fields for split packages.
 
-#. Assignments, arrays, and functions are read from the syntax tree. Quote and escape handling follows bash syntax.
-#. Function bodies are sliced from the source so their original formatting is preserved.
-#. Bash syntax errors raise ``PkgbuildParserError`` with the source location.
+Parsing flow
+~~~~~~~~~~~~
 
-All extracted fields are packed as ``ahriman.models.pkgbuild_patch.PkgbuildPatch`` and then can be used as ``ahriman.models.pkgbuild.Pkgbuild`` instance.
+#. The input is parsed with tree-sitter's Bash grammar. Syntax errors are reported as
+   :class:`ahriman.core.exceptions.PkgbuildParserError` with a line and column before any fields are returned.
+#. Assignments and function definitions are read in source order. Each produces a
+   :class:`ahriman.models.pkgbuild_patch.PkgbuildPatch` containing a field name and a string or list value.
+   Function bodies are retained as source text rather than traversed at this stage.
+#. Repeated assignments replace earlier values. String appends concatenate text; array appends add elements.
+   Appending an array to a string keeps the string as its first element. The parser returns each assignment,
+   including the accumulated value of an append.
+#. The ``Pkgbuild`` model collects the fields, keeping the last value for each name. If ``pkgbase`` is absent,
+   it defaults to ``pkgname`` when available.
+#. When a field is accessed through the model, references to known string variables are substituted. The raw
+   parsed fields still contain the original variable references.
 
-The PKGBUILD class also provides some additional functions on top of that:
+Node types
+~~~~~~~~~~
 
-* Ability to extract fields defined inside ``package*()`` functions, which are in particular used for the multi-packages.
-* Shell substitution, which supports constructions ``$var`` (including ``${var}``), ``${var#(#)pattern}``, ``${var%(%)pattern}`` and ``${var/(/)pattern/replacement}`` (including ``#pattern`` and ``%pattern``).
+The result depends on the kind of syntax being parsed:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Node type
+     - Behaviour
+   * - Assignment
+     - Produces a named string or array value. An omitted value, as in ``var=``, becomes an empty string.
+   * - Array
+     - Produces a list, processing each element separately and ignoring comments. Simple unquoted brace groups
+       expand into elements: ``source=(file{,.sig})`` produces ``file`` and ``file.sig``.
+   * - Concatenation
+     - Joins adjacent value parts after processing each according to its own type. For example,
+       ``url=https:"$host"`` becomes ``https:$host``.
+   * - Word, number, or single-quoted string
+     - Removes shell quotes and escapes. Numbers remain strings rather than becoming numeric values.
+   * - Double-quoted string
+     - Removes the enclosing quotes and combines its processed contents, retaining gaps such as literal newlines.
+   * - Literal content inside double quotes
+     - Processes escapes for quotes, dollar signs, backticks, and backslashes; escaped line continuations are removed.
+   * - Variable or command substitution
+     - Retains the expression as source text, including its inner quotes and escapes. It is not evaluated during parsing.
+   * - Function definition
+     - Produces a field such as ``package()`` whose value is the original body, including braces, comments, and formatting.
+   * - Other statements and control flow
+     - Searches their contents for assignments and functions without evaluating conditions or repeating loops.
+
+Substitution and package fields
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Variable substitution belongs to the ``Pkgbuild`` model, rather than the initial parse. For example:
+
+.. code-block:: bash
+
+   pkgname=demo
+   pkgver=1
+   source=("$pkgname-$pkgver.tar.gz")
+
+The parsed source element is ``$pkgname-$pkgver.tar.gz``; accessing it through the model gives ``demo-1.tar.gz``.
+Supported substitutions include ``$var``, ``${var}``, prefix and suffix removal, and pattern replacement. Unknown
+variables remain unchanged, and substitution is not recursive. Command substitutions are never executed.
+
+For split packages, fields are extracted by parsing the body of ``package_<name>()``, falling back to ``package()``.
+These fields are read separately from the outer package fields, without calling the function or automatically merging
+the two sets of fields.
+
+Limitations
+~~~~~~~~~~~
+
+Parsing follows source order, not the execution path Bash would take. Both branches of a conditional contribute
+assignments: ``if true; then pkgver=1; else pkgver=2; fi`` therefore leaves ``pkgver=2`` in the model. Loops are read
+once rather than executed. Globbing, numeric brace ranges, and shell word splitting are not performed, and not all Bash
+array assignment rules are supported. Syntax validation does not check dependencies or the existence of files and
+commands. PKGBUILDs that compute their metadata dynamically therefore cannot always be resolved by parsing alone.
 
 HTTP client
 ^^^^^^^^^^^
