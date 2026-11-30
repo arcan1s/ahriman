@@ -125,3 +125,6 @@ var="a\qb"
 var="\\\\$name"
 var="first
 second"
+
+# nested quotes inside command substitutions
+_source64=https:"$(echo "$_dl_urls" | sed -En 's|^.*rel="(//.*/linuxx64-[^"]*)".*$|\1|p')"

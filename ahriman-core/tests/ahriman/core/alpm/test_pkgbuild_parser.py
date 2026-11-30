@@ -290,4 +290,8 @@ def test_parse(resource_path_root: Path) -> None:
             PkgbuildPatch("var", "a\\qb"),
             PkgbuildPatch("var", "\\$name"),
             PkgbuildPatch("var", "first\nsecond"),
+            PkgbuildPatch(
+                "_source64",
+                """https:$(echo "$_dl_urls" | sed -En 's|^.*rel="(//.*/linuxx64-[^"]*)".*$|\\1|p')""",
+            ),
         ]
