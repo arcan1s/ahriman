@@ -22,7 +22,7 @@ jobs:
     steps:
       - run: pacman --noconfirm -Syu base-devel git python-tox
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Extract version
         id: version
@@ -41,7 +41,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
 
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           body: |
             ${{ steps.changelog.outputs.compareurl }}

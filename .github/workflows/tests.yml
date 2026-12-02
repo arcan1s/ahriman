@@ -30,7 +30,7 @@ jobs:
 
       - run: git config --global --add safe.directory *
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run check and tests
         run: tox
