@@ -25,7 +25,8 @@ import RepositorySelect from "components/common/RepositorySelect";
 import { useClient } from "hooks/useClient";
 import { useNotification } from "hooks/useNotification";
 import { useSelectedRepository } from "hooks/useSelectedRepository";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 interface PackageRebuildDialogProps {
     onClose: () => void;

@@ -22,7 +22,8 @@ import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import { defaults as chartDefaults } from "chart.js";
 import { ThemeContext } from "contexts/ThemeContext";
 import { useLocalStorage } from "hooks/useLocalStorage";
-import React, { useCallback, useEffect, useMemo } from "react";
+import type React from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { createAppTheme } from "theme/Theme";
 
 function systemPreference(): "light" | "dark" {

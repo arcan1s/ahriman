@@ -21,7 +21,8 @@ import { type AlertColor, Box } from "@mui/material";
 import NotificationItem from "components/common/NotificationItem";
 import { NotificationContext } from "contexts/NotificationContext";
 import type { Notification } from "models/Notification";
-import React, { type ReactNode, useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 
 export function NotificationProvider({ children }: { children: ReactNode }): React.JSX.Element {
     const [notifications, setNotifications] = useState<Notification[]>([]);

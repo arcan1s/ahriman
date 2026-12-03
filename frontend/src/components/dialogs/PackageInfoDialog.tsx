@@ -39,7 +39,8 @@ import { useRepository } from "hooks/useRepository";
 import type { Dependencies } from "models/Dependencies";
 import type { PackageStatus } from "models/PackageStatus";
 import type { Patch } from "models/Patch";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { StatusHeaderStyles } from "theme/StatusColors";
 
 interface PackageInfoDialogProps {

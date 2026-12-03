@@ -20,7 +20,7 @@
 import { Grid, Link, Typography } from "@mui/material";
 import type { Dependencies } from "models/Dependencies";
 import type { Package } from "models/Package";
-import React from "react";
+import type React from "react";
 
 interface PackageDetailsGridProps {
     dependencies?: Dependencies;

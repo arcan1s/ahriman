@@ -32,7 +32,8 @@ import CodeBlock from "components/common/CodeBlock";
 import DialogHeader from "components/common/DialogHeader";
 import { useClient } from "hooks/useClient";
 import { useNotification } from "hooks/useNotification";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 interface KeyImportDialogProps {
     onClose: () => void;

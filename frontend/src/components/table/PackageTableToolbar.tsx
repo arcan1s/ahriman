@@ -31,7 +31,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import { Box, Button, Divider, IconButton, InputAdornment, Menu, MenuItem, TextField, Tooltip } from "@mui/material";
 import type { BuildStatus } from "models/BuildStatus";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { StatusColors } from "theme/StatusColors";
 
 export interface ToolbarActions {
@@ -151,9 +152,9 @@ export default function PackageTableToolbar({
                         </InputAdornment>
                         : undefined,
                     startAdornment:
-                            <InputAdornment position="start">
-                                <SearchIcon fontSize="small" />
-                            </InputAdornment>
+                        <InputAdornment position="start">
+                            <SearchIcon fontSize="small" />
+                        </InputAdornment>
                     ,
                 },
             }}

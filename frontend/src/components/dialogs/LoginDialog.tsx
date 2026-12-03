@@ -33,7 +33,8 @@ import { ApiError } from "api/client/ApiError";
 import DialogHeader from "components/common/DialogHeader";
 import { useAuth } from "hooks/useAuth";
 import { useNotification } from "hooks/useNotification";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 interface LoginDialogProps {
     onClose: () => void;

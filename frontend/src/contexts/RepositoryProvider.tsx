@@ -20,7 +20,8 @@
 import { RepositoryContext } from "contexts/RepositoryContext";
 import { navigate, packageHref, useLocationQuery } from "hooks/useLocationQuery";
 import type { RepositoryId } from "models/RepositoryId";
-import React, { type ReactNode, useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 
 export function RepositoryProvider({ children }: { children: ReactNode }): React.JSX.Element {
     const [repositories, setRepositories] = useState<RepositoryId[]>([]);

@@ -23,7 +23,8 @@ import DownloadIcon from "@mui/icons-material/Download";
 import { Box, IconButton, Tooltip, useTheme } from "@mui/material";
 import CopyButton from "components/common/CopyButton";
 import { useThemeMode } from "hooks/useThemeMode";
-import React, { type RefObject, useEffect, useRef } from "react";
+import type React from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { Light as SyntaxHighlighter } from "react-syntax-highlighter";
 import { githubGist, vs2015 } from "react-syntax-highlighter/dist/esm/styles/hljs";
 

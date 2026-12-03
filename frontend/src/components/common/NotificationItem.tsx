@@ -19,7 +19,8 @@
  */
 import { Alert, Slide } from "@mui/material";
 import type { Notification } from "models/Notification";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 interface NotificationItemProps {
     notification: Notification;

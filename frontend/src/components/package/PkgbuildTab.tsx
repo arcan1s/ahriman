@@ -20,7 +20,7 @@
 import CodeBlock from "components/common/CodeBlock";
 import { usePackageChanges } from "hooks/usePackageChanges";
 import type { RepositoryId } from "models/RepositoryId";
-import React from "react";
+import type React from "react";
 
 interface PkgbuildTabProps {
     packageBase: string;

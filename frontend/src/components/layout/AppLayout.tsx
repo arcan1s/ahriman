@@ -31,7 +31,8 @@ import { useClient } from "hooks/useClient";
 import { useRepository } from "hooks/useRepository";
 import { useThemeMode } from "hooks/useThemeMode";
 import type { InfoResponse } from "models/InfoResponse";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 export default function AppLayout(): React.JSX.Element {
     const client = useClient();

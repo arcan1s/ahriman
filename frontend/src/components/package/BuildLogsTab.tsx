@@ -28,7 +28,8 @@ import { useClient } from "hooks/useClient";
 import { navigate, packageHref, useLocationQuery } from "hooks/useLocationQuery";
 import type { LogRecord } from "models/LogRecord";
 import type { RepositoryId } from "models/RepositoryId";
-import React, { useEffect, useMemo, useState } from "react";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface Logs {
     created: number;

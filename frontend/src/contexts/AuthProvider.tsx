@@ -21,7 +21,8 @@ import { ApiError } from "api/client/ApiError";
 import { AuthContext } from "contexts/AuthContext";
 import { useClient } from "hooks/useClient";
 import { useNotification } from "hooks/useNotification";
-import React, { type ReactNode, useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 
 export function AuthProvider({ children }: { children: ReactNode }): React.JSX.Element {
     const client = useClient();

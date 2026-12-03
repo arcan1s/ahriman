@@ -19,7 +19,8 @@
  */
 import { AhrimanClient } from "api/client/AhrimanClient";
 import { ClientContext } from "contexts/ClientContext";
-import React, { type ReactNode, useMemo } from "react";
+import type React from "react";
+import { type ReactNode, useMemo } from "react";
 
 export function ClientProvider({ children }: { children: ReactNode }): React.JSX.Element {
     const client = useMemo(() => new AhrimanClient(), []);

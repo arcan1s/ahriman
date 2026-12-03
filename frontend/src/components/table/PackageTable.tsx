@@ -23,6 +23,7 @@ import { Box, Link } from "@mui/material";
 import {
     DataGrid,
     GRID_CHECKBOX_SELECTION_COL_DEF,
+    GridActionsCell,
     GridActionsCellItem,
     type GridColDef,
     type GridFilterModel,
@@ -41,7 +42,8 @@ import { navigate, packageHref } from "hooks/useLocationQuery";
 import { usePackageTable } from "hooks/usePackageTable";
 import { useRepository } from "hooks/useRepository";
 import type { PackageRow } from "models/PackageRow";
-import React, { useMemo } from "react";
+import type React from "react";
+import { useMemo } from "react";
 
 function createListColumn(
     field: keyof PackageRow,
@@ -128,22 +130,22 @@ export default function PackageTable(): React.JSX.Element {
                 headerName: "actions",
                 width: 100,
                 disableExport: true,
-                getActions: ({ row }) => [
+                renderCell: params => <GridActionsCell {...params}>
                     <GridActionsCellItem
                         key="update"
                         icon={<PlayArrowIcon />}
-                        label={`Update ${row.base}`}
-                        title={`Update ${row.base}`}
-                        onClick={() => void handleUpdate([row.base])}
-                    />,
+                        label={`Update ${params.row.base}`}
+                        title={`Update ${params.row.base}`}
+                        onClick={() => void handleUpdate([params.row.base])}
+                    />
                     <GridActionsCellItem
                         key="remove"
                         icon={<DeleteIcon />}
-                        label={`Remove ${row.base}`}
-                        title={`Remove ${row.base}`}
-                        onClick={() => void handleRemove([row.base])}
-                    />,
-                ],
+                        label={`Remove ${params.row.base}`}
+                        title={`Remove ${params.row.base}`}
+                        onClick={() => void handleRemove([params.row.base])}
+                    />
+                </GridActionsCell>,
             } satisfies GridColDef<PackageRow>] : [],
         ],
         [currentRepository, handleRemove, handleUpdate, isAuthorized, table.rows],
