@@ -53,6 +53,12 @@ tests = [
     "pytest-spec",
 ]
 
+[tool.bandit]
+skips = [
+    "B404",
+    "B603",
+]
+
 [tool.hatch.build.targets.sdist]
 exclude = [
     "/.github",
@@ -62,10 +68,7 @@ exclude = [
     "/recipes",
     "/tools",
     "tests",
-    "/.bandit.toml",
     "/.dockerignore",
-    "/.pylint.toml",
-    "/.pytest.toml",
     "/.readthedocs.yml",
     "/conftest.py",
     "/github-logo.png",
@@ -85,6 +88,59 @@ workspace.members = [
 
 [tool.hatch.version]
 path = "ahriman-core/src/ahriman/__init__.py"
+
+[tool.pylint.main]
+init-hook = "sys.path.append('tools')"
+load-plugins = [
+    "pylint.extensions.bad_builtin",
+    "pylint.extensions.check_elif",
+    "pylint.extensions.docparams",
+    "pylint.extensions.overlapping_exceptions",
+    "pylint.extensions.typing",
+    "pylint_plugins.definition_order",
+    "pylint_plugins.import_order",
+    "pylint_plugins.type_annotations",
+]
+
+[tool.pylint.classes]
+bad-functions = [
+    "print",
+]
+
+[tool.pylint.design]
+max-parents = 15
+
+[tool.pylint."messages control"]
+disable = [
+    "broad-exception-caught",
+    "cyclic-import",
+    "duplicate-code",
+    "fixme",
+    "import-outside-toplevel",
+    "line-too-long",
+    "missing-module-docstring",
+    "no-name-in-module",
+    "raise-missing-from",
+    "raw-checker-failed",
+    "suppressed-message",
+    "too-few-public-methods",
+    "too-many-arguments",
+    "too-many-instance-attributes",
+    "too-many-positional-arguments",
+    "wrong-import-order",
+]
+
+[tool.pylint.string]
+check-quote-consistency = true
+
+[tool.pytest]
+addopts = [
+    "--spec",
+]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+"resource-path.directory-name-test-resources" = "../../tests/testresources"
+spec_test_format = "{result} {docstring_summary}"
 
 [tool.uv.sources]
 ahriman-core = { workspace = true, editable = false }

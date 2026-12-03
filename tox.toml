@@ -31,7 +31,7 @@ autopep8 = [
 ]
 bandit = [
     "--configfile",
-    ".bandit.toml",
+    "pyproject.toml",
 ]
 coverage_report = [
     "--show-missing",
@@ -76,7 +76,7 @@ pydeps = [
 ]
 pylint = [
     "--rcfile",
-    ".pylint.toml",
+    "pyproject.toml",
 ]
 shtab = [
     "--prefix",
