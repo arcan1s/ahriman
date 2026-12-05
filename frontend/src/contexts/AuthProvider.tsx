@@ -49,7 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     );
 
     const value = useMemo(() => ({
-        ...authState, isAuthorized, setAuthState, login, logout,
+        ...authState,
+        isAuthorized,
+        setAuthState,
+        login,
+        logout,
     }), [authState, isAuthorized, login, logout]);
 
     return <AuthContext.Provider value={value}>

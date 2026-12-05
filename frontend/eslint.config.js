@@ -43,7 +43,6 @@ export default tseslint.config(
             "no-eval": "error",
 
             // stylistic
-            "@stylistic/array-bracket-spacing": ["error", "never"],
             "@stylistic/arrow-parens": ["error", "as-needed"],
             "@stylistic/brace-style": ["error", "1tbs"],
             "@stylistic/comma-dangle": ["error", "always-multiline"],
@@ -53,6 +52,14 @@ export default tseslint.config(
             "@stylistic/jsx-curly-brace-presence": ["error", { props: "never", children: "never" }],
             "@stylistic/jsx-quotes": ["error", "prefer-double"],
             "@stylistic/jsx-self-closing-comp": ["error", { component: true, html: true }],
+            "@stylistic/list-style": ["error", {
+                overrides: {
+                    "()": "off",
+                    "<>": "off",
+                    "[]": { singleLine: { spacing: "never" } },
+                    "{}": { singleLine: { spacing: "always" } },
+                },
+            }],
             "@stylistic/max-len": ["error", {
                 code: 120,
                 ignoreComments: true,
@@ -65,7 +72,6 @@ export default tseslint.config(
             "@stylistic/no-multi-spaces": "error",
             "@stylistic/no-multiple-empty-lines": ["error", { max: 1 }],
             "@stylistic/no-trailing-spaces": "error",
-            "@stylistic/object-curly-spacing": ["error", "always"],
             "@stylistic/quotes": ["error", "double"],
             "@stylistic/semi": ["error", "always"],
 

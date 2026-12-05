@@ -39,7 +39,10 @@ export function RepositoryProvider({ children }: { children: ReactNode }): React
     }, []);
 
     const value = useMemo(() => ({
-        repositories, currentRepository, setRepositories, setCurrentRepository,
+        repositories,
+        currentRepository,
+        setRepositories,
+        setCurrentRepository,
     }), [repositories, currentRepository, setCurrentRepository]);
 
     return <RepositoryContext.Provider value={value}>{children}</RepositoryContext.Provider>;

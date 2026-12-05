@@ -91,7 +91,8 @@ export default function PackageTable(): React.JSX.Element {
                             if (event.button === 0 && !modified) {
                                 event.preventDefault();
                                 navigate(packageHref({
-                                    repository_id: currentRepository?.key, package: params.row.base,
+                                    repository_id: currentRepository?.key,
+                                    package: params.row.base,
                                 }));
                             }
                         }}
