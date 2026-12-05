@@ -170,14 +170,15 @@ class Sources(LazyLogging):
         instance.commit(sources_dir)
 
     @staticmethod
-    def load(sources_dir: Path, package: Package, patches: list[PkgbuildPatch], paths: RepositoryPaths) -> str | None:
+    def load(sources_dir: Path, package: Package, patches: list[PkgbuildPatch] | None,
+             paths: RepositoryPaths) -> str | None:
         """
         fetch sources from remote and apply patches
 
         Args:
             sources_dir(Path): local path to fetch
             package(Package): package definitions
-            patches(list[PkgbuildPatch]): optional patch to be applied
+            patches(list[PkgbuildPatch] | None): patches to apply. ``None`` disables all PKGBUILD modifications
             paths(RepositoryPaths): repository paths instance
 
         Returns:
@@ -189,9 +190,10 @@ class Sources(LazyLogging):
             shutil.copytree(cache_dir, sources_dir, dirs_exist_ok=True)
         last_commit_sha = instance.fetch(sources_dir, package.remote)
 
-        patches.extend(instance.extend_architectures(sources_dir, paths.repository_id.architecture))
-        for patch in patches:
-            instance.patch_apply(sources_dir, patch)
+        if patches is not None:
+            patches.extend(instance.extend_architectures(sources_dir, paths.repository_id.architecture))
+            for patch in patches:
+                instance.patch_apply(sources_dir, patch)
 
         return last_commit_sha
 

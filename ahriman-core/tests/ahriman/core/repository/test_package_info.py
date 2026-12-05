@@ -200,7 +200,7 @@ def test_package_changes(repository: Repository, package_ahriman: Package, mocke
 
     assert repository.package_changes(package_ahriman, changes.last_commit_sha) == changes
     load_mock.assert_called_once_with(
-        pytest.helpers.anyvar(int), package_ahriman, [], repository.configuration.repository_paths)
+        pytest.helpers.anyvar(int), package_ahriman, None, repository.configuration.repository_paths)
     changes_mock.assert_called_once_with(pytest.helpers.anyvar(int), changes.last_commit_sha)
 
 

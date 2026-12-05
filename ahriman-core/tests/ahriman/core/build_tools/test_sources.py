@@ -242,6 +242,21 @@ def test_load_no_patch(package_ahriman: Package, repository_paths: RepositoryPat
     patch_mock.assert_not_called()
 
 
+def test_load_unmodified(package_ahriman: Package, repository_paths: RepositoryPaths,
+                         mocker: MockerFixture) -> None:
+    """
+    must fetch sources without parsing or modifying PKGBUILD when patches are disabled
+    """
+    mocker.patch("pathlib.Path.is_dir", return_value=False)
+    mocker.patch("ahriman.core.build_tools.sources.Sources.fetch")
+    architectures_mock = mocker.patch("ahriman.core.build_tools.sources.Sources.extend_architectures")
+    patch_mock = mocker.patch("ahriman.core.build_tools.sources.Sources.patch_apply")
+
+    Sources.load(Path("local"), package_ahriman, None, repository_paths)
+    architectures_mock.assert_not_called()
+    patch_mock.assert_not_called()
+
+
 def test_load_with_cache(package_ahriman: Package, repository_paths: RepositoryPaths, mocker: MockerFixture) -> None:
     """
     must load sources by using local cache
