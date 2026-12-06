@@ -197,11 +197,12 @@ class SyncHttpClient(LazyLogging):
             return response
         except requests.HTTPError as ex:
             if not suppress_errors:
-                self.logger.exception("could not perform http request: %s", self.exception_response_text(ex))
+                self.logger.exception("could not perform %s http request to %s: %s",
+                                      method, url, self.exception_response_text(ex))
             raise
         except Exception:
             if not suppress_errors:
-                self.logger.exception("could not perform http request")
+                self.logger.exception("could not perform %s http request to %s", method, url)
             raise
 
     def on_session_creation(self, session: requests.Session) -> None:
