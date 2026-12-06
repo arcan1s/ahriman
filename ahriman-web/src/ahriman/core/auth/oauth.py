@@ -144,10 +144,14 @@ class OAuth(Mapping):
             client = self.get_client()
             access_token, _ = await client.get_access_token(code, redirect_uri=self.redirect_uri)
             client.access_token = access_token
+        except Exception:
+            self.logger.exception("could not fetch access token from OAuth2 provider")
+            return None
 
+        try:
             user, _ = await client.user_info()
             username: str = user.email or user.username  # type: ignore[attr-defined]
             return username
         except Exception:
-            self.logger.exception("got exception while performing request")
+            self.logger.exception("could not fetch user info from OAuth2 provider")
             return None
