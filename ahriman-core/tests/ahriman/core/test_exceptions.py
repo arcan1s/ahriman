@@ -5,9 +5,14 @@ def test_from_process() -> None:
     """
     must correctly generate exception instance from subprocess
     """
-    instance = BuildError.from_process("ahriman")(0, [], "out", "err")
+    instance = BuildError.from_process("ahriman")(2, ["makepkg"], "out", "err")
     assert isinstance(instance, BuildError)
-    assert instance.args == ("Package ahriman build failed,\nprocess stderr:\nerr\ncheck logs for details",)
+    assert instance.args == ("""Package ahriman build failed,
+command ['makepkg'] exited with code 2
+process stderr:
+err
+check logs for details""",
+                             )
 
 
 def test_str() -> None:

@@ -30,13 +30,16 @@ class BuildError(RuntimeError):
     base exception for failed builds
     """
 
-    def __init__(self, package_base: str, stderr: str | None = None) -> None:
+    def __init__(self, package_base: str, stderr: str | None = None, details: str | None = None) -> None:
         """
         Args:
             package_base(str): package base raised exception
             stderr(str | None, optional): stderr of the process if available (Default value = None)
+            details(str | None, optional): additional failure details (Default value = None)
         """
         message = f"Package {package_base} build failed,\n"
+        if details is not None:
+            message += f"{details}\n"
         if stderr is not None:
             message += f"process stderr:\n{stderr}\n"
         message += "check logs for details"
@@ -54,7 +57,8 @@ class BuildError(RuntimeError):
         Returns:
             Callable[[int, list[str], str, str], Self]: exception generator to be passed to subprocess utils
         """
-        return lambda code, process, stdout, stderr: cls(package_base, stderr)
+        return lambda code, process, stdout, stderr: cls(
+            package_base, stderr, f"command {process} exited with code {code}")
 
 
 class CalledProcessError(subprocess.CalledProcessError):
