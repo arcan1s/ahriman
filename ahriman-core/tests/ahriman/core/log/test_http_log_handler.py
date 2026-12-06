@@ -1,4 +1,5 @@
 import logging
+import sys
 
 from pytest_mock import MockerFixture
 
@@ -51,6 +52,28 @@ def test_emit(configuration: Configuration, log_record: logging.LogRecord, packa
 
     handler.emit(log_record)
     log_mock.assert_called_once_with(LogRecord(log_record_id, log_record.created, log_record.getMessage()))
+
+
+def test_emit_exception(configuration: Configuration, log_record: logging.LogRecord, package_ahriman: Package,
+                        mocker: MockerFixture) -> None:
+    """
+    must preserve exception type, reason and traceback in stored logs
+    """
+    log_record.package_id = LogRecordId(package_ahriman.base, package_ahriman.version)
+    log_mock = mocker.patch("ahriman.core.status.Client.package_logs_add")
+    try:
+        raise ValueError("missing dependency")
+    except ValueError:
+        log_record.exc_info = sys.exc_info()
+
+    _, repository_id = configuration.check_loaded()
+    handler = HttpLogHandler(repository_id, configuration, report=False, suppress_errors=False)
+    handler.emit(log_record)
+
+    stored = log_mock.call_args.args[0]
+    assert stored.message.startswith("log message\nTraceback (most recent call last):\n")
+    assert stored.message.count("ValueError: missing dependency") == 1
+    assert stored.message.count("Traceback (most recent call last):") == 1
 
 
 def test_emit_failed(configuration: Configuration, log_record: logging.LogRecord, package_ahriman: Package,

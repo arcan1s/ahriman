@@ -51,6 +51,7 @@ class HttpLogHandler(logging.Handler):
         """
         # we don't really care about those parameters because they will be handled by the reporter
         logging.Handler.__init__(self)
+        self.setFormatter(logging.Formatter("{message}", style="{"))
 
         self.reporter = Client.load(repository_id, configuration, report=report)
         self.suppress_errors = suppress_errors
@@ -95,7 +96,7 @@ class HttpLogHandler(logging.Handler):
             return  # in case if no package base supplied we need just skip log message
 
         try:
-            self.reporter.package_logs_add(LogRecord(log_record_id, record.created, record.getMessage()))
+            self.reporter.package_logs_add(LogRecord(log_record_id, record.created, self.format(record)))
         except Exception:
             if self.suppress_errors:
                 return
