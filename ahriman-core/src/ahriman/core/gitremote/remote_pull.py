@@ -110,5 +110,6 @@ class RemotePull(LazyLogging):
         try:
             self.repo_clone()
         except Exception:
-            self.logger.exception("git pull failed")
+            self.logger.exception("git pull from %s (branch %s) failed",
+                                  self.remote_source.git_url, self.remote_source.branch)
             raise GitRemoteError

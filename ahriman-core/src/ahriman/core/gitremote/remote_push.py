@@ -127,5 +127,6 @@ class RemotePush(LazyLogging):
                 Sources.push(clone_dir, self.remote_source, *self.packages_update(result, clone_dir),
                              commit_author=self.commit_author)
         except Exception:
-            self.logger.exception("git push failed")
+            self.logger.exception("git push to %s (branch %s) failed",
+                                  self.remote_source.git_url, self.remote_source.branch)
             raise GitRemoteError
