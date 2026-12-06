@@ -106,7 +106,7 @@ class Upload(LazyLogging):
         try:
             self.sync(path, built_packages)
         except Exception:
-            self.logger.exception("remote sync failed")
+            self.logger.exception("%s sync failed", type(self).__name__)
             raise SynchronizationError
 
     def sync(self, path: Path, built_packages: list[Package]) -> None:

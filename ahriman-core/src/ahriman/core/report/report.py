@@ -120,5 +120,5 @@ class Report(LazyLogging):
         try:
             self.generate(packages, result)
         except Exception:
-            self.logger.exception("report generation failed")
+            self.logger.exception("%s report generation failed", type(self).__name__)
             raise ReportError
