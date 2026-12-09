@@ -41,6 +41,7 @@ from ahriman.core.types import Comparable
 
 
 __all__ = [
+    "atomic_copy",
     "atomic_move",
     "check_output",
     "check_user",
@@ -70,6 +71,28 @@ __all__ = [
 
 R = TypeVar("R", bound=Comparable)
 T = TypeVar("T")
+
+
+def atomic_copy(src: Path, dst: Path) -> None:
+    """
+    copy a file through a hidden temporary file and atomically move it to the destination. This method basically
+    does one slow operation (copy byte array from one source to target location) and then perform quick move
+    operation on the same filesystem
+
+    Args:
+        src(Path): path to the source file
+        dst(Path): path to the destination
+    """
+    # keep incomplete content hidden until the copy is ready to publish
+    local_copy = dst.with_name(f".{dst.name}")
+    with filelock(local_copy):
+        try:
+            with src.open("rb") as source, local_copy.open("wb") as target:
+                shutil.copyfileobj(source, target)
+            atomic_move(local_copy, dst)
+        finally:
+            # cleanup temporary file if any at the end
+            local_copy.unlink(missing_ok=True)
 
 
 def atomic_move(src: Path, dst: Path) -> None:

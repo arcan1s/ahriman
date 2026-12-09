@@ -76,7 +76,7 @@ class PackageSource(StrEnum):
         if maybe_url.scheme and maybe_url.scheme not in ("data", "file") and package_like(maybe_path):
             return PackageSource.REMOTE
         try:
-            if (maybe_path / "PKGBUILD").is_file() or paths.cache_for(source).is_dir():
+            if (maybe_path / "PKGBUILD").is_file() or (paths.cache_for(source) / "PKGBUILD").is_file():
                 return PackageSource.LOCAL
             if maybe_path.is_dir():
                 return PackageSource.DIRECTORY

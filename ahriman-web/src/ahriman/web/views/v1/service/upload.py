@@ -17,16 +17,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
-import shutil
-
 from aiohttp import BodyPartReader
 from aiohttp.web import HTTPBadRequest, HTTPCreated
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 from typing import ClassVar
 
 from ahriman.core.configuration import Configuration
-from ahriman.core.utils import atomic_move
+from ahriman.core.utils import atomic_copy
 from ahriman.models.repository_paths import RepositoryPaths
 from ahriman.models.user_access import UserAccess
 from ahriman.web.apispec.decorators import apidocs
@@ -68,11 +66,11 @@ class UploadView(BaseView):
 
         Args:
             part(BodyPartReader): multipart part to be saved
-            target(Path): path to directory to which file should be saved
+            target(Path): path to directory to which temporary file should be saved
             max_body_size(int | None, optional): max body size in bytes (Default value = None)
 
         Returns:
-            tuple[str, Path]: map of received filename to its local path
+            tuple[str, Path]: received filename and staged file path
 
         Raises:
             HTTPBadRequest: if bad data is supplied
@@ -87,29 +85,17 @@ class UploadView(BaseView):
 
         current_size = 0
 
-        # in order to handle errors automatically we create temporary file for long operation (transfer)
-        # and then copy it to valid location
-        with NamedTemporaryFile() as cache:
-            while True:
-                chunk = await part.read_chunk()
-                if not chunk:
-                    break
-
+        # stream to the request staging directory while enforcing the configured size limit
+        output = target / archive_name
+        with output.open("wb") as cache:
+            while chunk := await part.read_chunk():
                 current_size += len(chunk)
                 if max_body_size is not None and current_size > max_body_size:
                     raise HTTPBadRequest(reason="Body part is too large")
 
                 cache.write(chunk)
 
-            cache.seek(0)  # reset file position
-
-            # and now copy temporary file to target location as hidden file
-            # we put it as hidden in order to make sure that it will not be handled during some random process
-            temporary_output = target / f".{archive_name}"
-            with temporary_output.open("wb") as archive:
-                shutil.copyfileobj(cache, archive)
-
-            return archive_name, temporary_output
+        return archive_name, output
 
     @apidocs(
         tags=["Actions"],
@@ -142,18 +128,21 @@ class UploadView(BaseView):
         repository_id = self.repository_id()
         target = RepositoryPaths(paths_root, repository_id).packages
 
-        files = []
-        while (part := await reader.next()) is not None:
-            if not isinstance(part, BodyPartReader):
-                raise HTTPBadRequest(reason="Invalid multipart message received")
+        # keep uploads isolated until all multipart fields have been validated
+        with TemporaryDirectory(prefix="ahriman-upload-") as dir_name:
+            files = []
+            staging = Path(dir_name)
+            while (part := await reader.next()) is not None:
+                if not isinstance(part, BodyPartReader):
+                    raise HTTPBadRequest(reason="Invalid multipart message received")
 
-            if part.name not in ("package", "signature"):
-                raise HTTPBadRequest(reason="Multipart field isn't package or signature")
+                if part.name not in ("package", "signature"):
+                    raise HTTPBadRequest(reason="Multipart field isn't package or signature")
 
-            files.append(await self.save_file(part, target, max_body_size=max_body_size))
+                files.append(await self.save_file(part, staging, max_body_size=max_body_size))
 
-        for filename, current_location in files:
-            target_location = current_location.parent / filename
-            atomic_move(current_location, target_location)
+            # publish after the full request has passed validation
+            for filename, current_location in files:
+                atomic_copy(current_location, target / filename)
 
         raise HTTPCreated

@@ -15,6 +15,23 @@ from ahriman.models.repository_id import RepositoryId
 from ahriman.models.repository_paths import RepositoryPaths
 
 
+def test_atomic_copy(mocker: MockerFixture) -> None:
+    """
+    must copy a source file to its destination
+    """
+    mocker.patch("pathlib.Path.open")
+    filelock_mock = mocker.patch("ahriman.core.utils.filelock")
+    copy_mock = mocker.patch("shutil.copyfileobj")
+    move_mock = mocker.patch("ahriman.core.utils.atomic_move")
+    unlink_mock = mocker.patch("pathlib.Path.unlink")
+
+    atomic_copy(Path("source"), Path("destination"))
+    filelock_mock.assert_called_once_with(Path(".destination"))
+    copy_mock.assert_called_once()
+    move_mock.assert_called_once_with(Path(".destination"), Path("destination"))
+    unlink_mock.assert_called_once_with(missing_ok=True)
+
+
 def test_atomic_move(mocker: MockerFixture) -> None:
     """
     must move file with locking

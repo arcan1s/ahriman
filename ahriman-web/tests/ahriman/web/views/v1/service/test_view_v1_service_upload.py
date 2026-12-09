@@ -47,25 +47,17 @@ def test_routes_dynamic_not_found(configuration: Configuration) -> None:
 
 async def test_save_file(mocker: MockerFixture) -> None:
     """
-    must correctly save file
+    must stream all chunks into the request staging directory
     """
     part_mock = MagicMock()
     part_mock.filename = "filename"
-    part_mock.read_chunk = AsyncMock(side_effect=[b"content", None])
-
-    tempfile_mock = mocker.patch("ahriman.web.views.v1.service.upload.NamedTemporaryFile")
-    file_mock = MagicMock()
-    tempfile_mock.return_value.__enter__.return_value = file_mock
-
-    open_mock = mocker.patch("pathlib.Path.open")
-    copy_mock = mocker.patch("shutil.copyfileobj")
+    part_mock.read_chunk = AsyncMock(side_effect=[b"con", b"tent", None])
+    open_mock = mocker.patch("pathlib.Path.open", autospec=True)
     local = Path("local")
 
-    assert await UploadView.save_file(part_mock, local, max_body_size=None) == \
-        (part_mock.filename, local / f".{part_mock.filename}")
-    file_mock.write.assert_called_once_with(b"content")
-    open_mock.assert_called_once_with("wb")
-    copy_mock.assert_called_once_with(pytest.helpers.anyvar(int), pytest.helpers.anyvar(int))
+    assert await UploadView.save_file(part_mock, local, max_body_size=None) == ("filename", local / "filename")
+    open_mock.assert_called_once_with(local / "filename", "wb")
+    open_mock.return_value.__enter__.return_value.write.assert_has_calls([MockCall(b"con"), MockCall(b"tent")])
 
 
 async def test_save_file_no_filename() -> None:
@@ -90,16 +82,19 @@ async def test_save_file_invalid_filename() -> None:
         await UploadView.save_file(part_mock, Path("local"), max_body_size=None)
 
 
-async def test_save_file_too_big() -> None:
+async def test_save_file_too_big(mocker: MockerFixture) -> None:
     """
     must raise exception on too big file
     """
     part_mock = MagicMock()
     part_mock.filename = "filename"
     part_mock.read_chunk = AsyncMock(side_effect=[b"content", None])
+    open_mock = mocker.patch("pathlib.Path.open", autospec=True)
 
     with pytest.raises(HTTPBadRequest):
         await UploadView.save_file(part_mock, Path("local"), max_body_size=0)
+    open_mock.assert_called_once_with(Path("local") / "filename", "wb")
+    open_mock.return_value.__enter__.return_value.write.assert_not_called()
 
 
 async def test_post(client: TestClient, repository_paths: RepositoryPaths, mocker: MockerFixture) -> None:
@@ -108,8 +103,8 @@ async def test_post(client: TestClient, repository_paths: RepositoryPaths, mocke
     """
     local = Path("local")
     save_mock = pytest.helpers.patch_view(client.app, "save_file",
-                                          AsyncMock(return_value=("filename", local / ".filename")))
-    rename_mock = mocker.patch("ahriman.web.views.v1.service.upload.atomic_move")
+                                          AsyncMock(return_value=("filename", local / "filename")))
+    copy_mock = mocker.patch("ahriman.web.views.v1.service.upload.atomic_copy")
     # no content validation here because it has invalid schema
 
     data = FormData()
@@ -117,8 +112,8 @@ async def test_post(client: TestClient, repository_paths: RepositoryPaths, mocke
 
     response = await client.post("/api/v1/service/upload", data=data)
     assert response.ok
-    save_mock.assert_called_once_with(pytest.helpers.anyvar(int), repository_paths.packages, max_body_size=None)
-    rename_mock.assert_called_once_with(local / ".filename", local / "filename")
+    save_mock.assert_called_once_with(pytest.helpers.anyvar(int), pytest.helpers.anyvar(int), max_body_size=None)
+    copy_mock.assert_called_once_with(local / "filename", repository_paths.packages / "filename")
 
 
 async def test_post_with_sig(client: TestClient, repository_paths: RepositoryPaths, mocker: MockerFixture) -> None:
@@ -128,10 +123,10 @@ async def test_post_with_sig(client: TestClient, repository_paths: RepositoryPat
     local = Path("local")
     save_mock = pytest.helpers.patch_view(client.app, "save_file",
                                           AsyncMock(side_effect=[
-                                              ("filename", local / ".filename"),
-                                              ("filename.sig", local / ".filename.sig"),
+                                              ("filename", local / "filename"),
+                                              ("filename.sig", local / "filename.sig"),
                                           ]))
-    rename_mock = mocker.patch("ahriman.web.views.v1.service.upload.atomic_move")
+    copy_mock = mocker.patch("ahriman.web.views.v1.service.upload.atomic_copy")
     # no content validation here because it has invalid schema
 
     data = FormData()
@@ -141,12 +136,12 @@ async def test_post_with_sig(client: TestClient, repository_paths: RepositoryPat
     response = await client.post("/api/v1/service/upload", data=data)
     assert response.ok
     save_mock.assert_has_calls([
-        MockCall(pytest.helpers.anyvar(int), repository_paths.packages, max_body_size=None),
-        MockCall(pytest.helpers.anyvar(int), repository_paths.packages, max_body_size=None),
+        MockCall(pytest.helpers.anyvar(int), pytest.helpers.anyvar(int), max_body_size=None),
+        MockCall(pytest.helpers.anyvar(int), pytest.helpers.anyvar(int), max_body_size=None),
     ])
-    rename_mock.assert_has_calls([
-        MockCall(local / ".filename", local / "filename"),
-        MockCall(local / ".filename.sig", local / "filename.sig"),
+    copy_mock.assert_has_calls([
+        MockCall(local / "filename", repository_paths.packages / "filename"),
+        MockCall(local / "filename.sig", repository_paths.packages / "filename.sig"),
     ])
 
 

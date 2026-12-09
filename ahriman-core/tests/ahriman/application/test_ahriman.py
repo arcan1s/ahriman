@@ -477,6 +477,42 @@ def test_subparsers_package_rollback_package_add(parser: argparse.ArgumentParser
     assert dir(args) == dir(reference_args)
 
 
+def test_subparsers_package_source_add(parser: argparse.ArgumentParser) -> None:
+    """
+    package-source-add command must imply action, architecture list, lock, report and repository
+    """
+    args = parser.parse_args(["package-source-add", "package", "archive.tar.gz"])
+    assert args.action == Action.UPDATE
+    assert args.architecture == ""
+    assert args.lock is None
+    assert not args.report
+    assert args.repository == ""
+
+
+def test_subparsers_package_source_list(parser: argparse.ArgumentParser) -> None:
+    """
+    package-source-list command must imply action, architecture list, lock, report and repository
+    """
+    args = parser.parse_args(["package-source-list", "package"])
+    assert args.action == Action.LIST
+    assert args.architecture == ""
+    assert args.lock is None
+    assert not args.report
+    assert args.repository == ""
+
+
+def test_subparsers_package_source_remove(parser: argparse.ArgumentParser) -> None:
+    """
+    package-source-remove command must imply action, architecture list, lock, report and repository
+    """
+    args = parser.parse_args(["package-source-remove", "package"])
+    assert args.action == Action.REMOVE
+    assert args.architecture == ""
+    assert args.lock is None
+    assert not args.report
+    assert args.repository == ""
+
+
 def test_subparsers_package_status(parser: argparse.ArgumentParser) -> None:
     """
     package-status command must imply lock, quiet, report and unsafe
