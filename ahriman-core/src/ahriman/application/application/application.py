@@ -148,7 +148,7 @@ class Application(ApplicationPackages, ApplicationRepository):
             portion = {root.base: root}
             while missing := missing_dependencies(portion.values()):
                 for package_name, packager in missing.items():
-                    if (source_dir := self.repository.paths.cache_for(package_name)).is_dir():
+                    if ((source_dir := self.repository.paths.cache_for(package_name)) / "PKGBUILD").is_file():
                         # there is local cache, load package from it
                         leaf = Package.from_build(source_dir, self.repository.repository_id.architecture, packager)
                     else:

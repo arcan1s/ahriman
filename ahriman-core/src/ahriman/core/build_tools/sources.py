@@ -93,7 +93,7 @@ class Sources(LazyLogging):
     @staticmethod
     def fetch(sources_dir: Path, remote: RemoteSource) -> str | None:
         """
-        either clone repository or update it to origin/``remote.branch``
+        initialize or update repository from origin/``remote.branch``
 
         Args:
             sources_dir(Path): local path to fetch
@@ -115,15 +115,20 @@ class Sources(LazyLogging):
             instance.logger.info("update HEAD to remote at %s using branch %s", sources_dir, branch)
             instance.fetch_until(sources_dir, branch=branch)
         elif remote.git_url is not None:
-            instance.logger.info("clone remote %s to %s using branch %s", remote.git_url, sources_dir, branch)
-            check_output(*instance.git(), "clone", "--quiet", "--depth", "1", "--branch", branch, "--single-branch",
-                         remote.git_url, str(sources_dir), cwd=sources_dir.parent, logger=instance.logger)
+            instance.logger.info("initialize repository from %s at %s using branch %s",
+                                 remote.git_url, sources_dir, branch)
+            check_output(*instance.git(), "init", "--quiet", cwd=sources_dir, logger=instance.logger)
+            check_output(*instance.git(), "remote", "add", "origin", remote.git_url,
+                         cwd=sources_dir, logger=instance.logger)
+            check_output(*instance.git(), "fetch", "--quiet", "--depth", "1", "origin", branch,
+                         cwd=sources_dir, logger=instance.logger)
         else:
             # it will cause an exception later
             instance.logger.error("%s is not initialized, but no remote provided", sources_dir)
 
         # and now force reset to our branch
-        check_output(*instance.git(), "checkout", "--force", branch, cwd=sources_dir, logger=instance.logger)
+        check_output(*instance.git(), "checkout", "--force", "--track", "-B", branch, f"origin/{branch}",
+                     cwd=sources_dir, logger=instance.logger)
         check_output(*instance.git(), "reset", "--quiet", "--hard", f"origin/{branch}",
                      cwd=sources_dir, logger=instance.logger)
 

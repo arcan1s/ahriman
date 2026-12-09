@@ -94,10 +94,10 @@ def test_fetch_existing(sources: Sources, remote_source: RemoteSource, mocker: M
     assert sources.fetch(local, remote_source) == "sha"
     fetch_mock.assert_called_once_with(local, branch=remote_source.branch)
     check_output_mock.assert_has_calls([
-        MockCall(*sources.git(), "checkout", "--force", remote_source.branch,
-                 cwd=local, logger=pytest.helpers.anyvar(int)),
+        MockCall(*sources.git(), "checkout", "--force", "--track", "-B", remote_source.branch,
+                 f"origin/{remote_source.branch}", cwd=local, logger=sources.logger),
         MockCall(*sources.git(), "reset", "--quiet", "--hard", f"origin/{remote_source.branch}",
-                 cwd=local, logger=pytest.helpers.anyvar(int)),
+                 cwd=local, logger=sources.logger),
     ])
     move_mock.assert_called_once_with(local.resolve(), local)
     head_mock.assert_called_once_with(local)
@@ -105,7 +105,7 @@ def test_fetch_existing(sources: Sources, remote_source: RemoteSource, mocker: M
 
 def test_fetch_new(sources: Sources, remote_source: RemoteSource, mocker: MockerFixture) -> None:
     """
-    must fetch new package via clone command
+    must fetch new package into an initialized repository
     """
     mocker.patch("pathlib.Path.is_dir", return_value=False)
     check_output_mock = mocker.patch("ahriman.core.build_tools.sources.check_output")
@@ -115,13 +115,15 @@ def test_fetch_new(sources: Sources, remote_source: RemoteSource, mocker: Mocker
     local = Path("local")
     assert sources.fetch(local, remote_source) == "sha"
     check_output_mock.assert_has_calls([
-        MockCall(*sources.git(), "clone", "--quiet", "--depth", "1", "--branch", remote_source.branch,
-                 "--single-branch", remote_source.git_url, str(local),
-                 cwd=local.parent, logger=pytest.helpers.anyvar(int)),
-        MockCall(*sources.git(), "checkout", "--force", remote_source.branch,
-                 cwd=local, logger=pytest.helpers.anyvar(int)),
+        MockCall(*sources.git(), "init", "--quiet", cwd=local, logger=sources.logger),
+        MockCall(*sources.git(), "remote", "add", "origin", remote_source.git_url,
+                 cwd=local, logger=sources.logger),
+        MockCall(*sources.git(), "fetch", "--quiet", "--depth", "1", "origin", remote_source.branch,
+                 cwd=local, logger=sources.logger),
+        MockCall(*sources.git(), "checkout", "--force", "--track", "-B", remote_source.branch,
+                 f"origin/{remote_source.branch}", cwd=local, logger=sources.logger),
         MockCall(*sources.git(), "reset", "--quiet", "--hard", f"origin/{remote_source.branch}",
-                 cwd=local, logger=pytest.helpers.anyvar(int))
+                 cwd=local, logger=sources.logger)
     ])
     move_mock.assert_called_once_with(local.resolve(), local)
     head_mock.assert_called_once_with(local)
@@ -139,10 +141,10 @@ def test_fetch_new_without_remote(sources: Sources, mocker: MockerFixture) -> No
     local = Path("local")
     assert sources.fetch(local, RemoteSource(source=PackageSource.ARCHIVE)) == "sha"
     check_output_mock.assert_has_calls([
-        MockCall(*sources.git(), "checkout", "--force", sources.DEFAULT_BRANCH,
-                 cwd=local, logger=pytest.helpers.anyvar(int)),
+        MockCall(*sources.git(), "checkout", "--force", "--track", "-B", sources.DEFAULT_BRANCH,
+                 f"origin/{sources.DEFAULT_BRANCH}", cwd=local, logger=sources.logger),
         MockCall(*sources.git(), "reset", "--quiet", "--hard", f"origin/{sources.DEFAULT_BRANCH}",
-                 cwd=local, logger=pytest.helpers.anyvar(int))
+                 cwd=local, logger=sources.logger)
     ])
     move_mock.assert_called_once_with(local.resolve(), local)
     head_mock.assert_called_once_with(local)
@@ -170,7 +172,7 @@ def test_has_remotes(sources: Sources, mocker: MockerFixture) -> None:
 
     local = Path("local")
     assert sources.has_remotes(local)
-    check_output_mock.assert_called_once_with(*sources.git(), "remote", cwd=local, logger=pytest.helpers.anyvar(int))
+    check_output_mock.assert_called_once_with(*sources.git(), "remote", cwd=local, logger=sources.logger)
 
 
 def test_has_remotes_empty(mocker: MockerFixture) -> None:
@@ -194,7 +196,7 @@ def test_init(sources: Sources, mocker: MockerFixture) -> None:
     local = Path("local")
     sources.init(local)
     check_output_mock.assert_called_once_with(*sources.git(), "init", "--quiet", "--initial-branch",
-                                              sources.DEFAULT_BRANCH, cwd=local, logger=pytest.helpers.anyvar(int))
+                                              sources.DEFAULT_BRANCH, cwd=local, logger=sources.logger)
     add_mock.assert_called_once_with(local, "PKGBUILD", ".SRCINFO", "local", force=True)
     commit_mock.assert_called_once_with(local)
 
@@ -306,7 +308,7 @@ def test_push(package_ahriman: Package, sources: Sources, mocker: MockerFixture)
     commit_mock.assert_called_once_with(local, commit_author=commit_author)
     check_output_mock.assert_called_once_with(
         *sources.git(), "push", "--quiet", package_ahriman.remote.git_url, package_ahriman.remote.branch,
-        cwd=local, logger=pytest.helpers.anyvar(int))
+        cwd=local, logger=sources.logger)
 
 
 def test_push_skipped(package_ahriman: Package, mocker: MockerFixture) -> None:

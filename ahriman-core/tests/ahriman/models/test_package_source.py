@@ -79,7 +79,6 @@ def test_resolve_local(repository_paths: RepositoryPaths, mocker: MockerFixture)
     """
     must resolve auto type into the local sources
     """
-    mocker.patch("pathlib.Path.is_dir", return_value=False)
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=_is_file_mock(True, True))
     assert PackageSource.AUTO.resolve("path", repository_paths) == PackageSource.LOCAL
 
@@ -89,8 +88,7 @@ def test_resolve_local_cache(repository_paths: RepositoryPaths, mocker: MockerFi
     must resolve auto type into the local sources with cache
     """
     cache_mock = mocker.patch("ahriman.models.repository_paths.RepositoryPaths.cache_for", return_value=Path("cache"))
-    mocker.patch("pathlib.Path.is_dir", autospec=True, side_effect=lambda p: p == Path("cache"))
-    mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=_is_file_mock(False, False))
+    mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.parent == Path("cache"))
 
     assert PackageSource.AUTO.resolve("path", repository_paths) == PackageSource.LOCAL
     cache_mock.assert_called_once_with("path")
@@ -101,7 +99,6 @@ def test_resolve_remote(package_description_ahriman: PackageDescription, reposit
     """
     must resolve auto type into the remote sources
     """
-    mocker.patch("pathlib.Path.is_dir", return_value=False)
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=_is_file_mock(False, False))
     url = f"https://host/{package_description_ahriman.filename}"
     assert PackageSource.AUTO.resolve(url, repository_paths) == PackageSource.REMOTE

@@ -100,7 +100,7 @@ class ApplicationPackages(ApplicationProperties):
             cache_dir = self.repository.paths.cache_for(package.base)
             shutil.copytree(source_dir, cache_dir, dirs_exist_ok=True)  # copy package to store in caches
             Sources.init(cache_dir)  # we need to run init command in directory where we do have permissions
-        elif (source_dir := self.repository.paths.cache_for(source)).is_dir():
+        elif ((source_dir := self.repository.paths.cache_for(source)) / "PKGBUILD").is_file():
             package = Package.from_build(source_dir, self.architecture, username)
         else:
             raise UnknownPackageError(source)
