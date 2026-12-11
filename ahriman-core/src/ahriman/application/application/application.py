@@ -148,9 +148,10 @@ class Application(ApplicationPackages, ApplicationRepository):
             portion = {root.base: root}
             while missing := missing_dependencies(portion.values()):
                 for package_name, packager in missing.items():
-                    if (source_dir := self.repository.paths.cache_for(package_name)).is_dir():
+                    if (source_dir := self.repository.paths.cache_for(package_name) / "PKGBUILD").is_file():
                         # there is local cache, load package from it
-                        leaf = Package.from_build(source_dir, self.repository.repository_id.architecture, packager)
+                        leaf = Package.from_build(source_dir.parent, self.repository.repository_id.architecture,
+                                                  packager)
                     else:
                         leaf = Package.from_aur(package_name, packager, include_provides=True)
                     # for split packages we need to load all available subpackages here
