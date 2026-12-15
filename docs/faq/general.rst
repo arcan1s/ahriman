@@ -260,6 +260,35 @@ TL;DR
 
    sudo -u ahriman ahriman service-key-import ...
 
+How to provide package sources manually
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some packages require source files which cannot be downloaded automatically, e.g. archives available only through a vendor account. In this case, download the files manually and import them on the build machine:
+
+.. code-block:: shell
+
+   sudo -u ahriman ahriman package-source-add vendor-app /path/to/vendor-1.2.tar.gz
+
+The files must be readable by the ``ahriman`` user. The command accepts a package base name, including for split packages, and one or more files. File names must match the names expected by the ``source`` array in the ``PKGBUILD``, including any explicit aliases. Importing a file with the same name replaces the cached file.
+
+If the package cache directory does not exist, the service looks up the registered package and fetches its stored remote before copying the files. Add the package to the service before importing sources. Use ``-a`` and ``-r`` to select the architecture and repository if required. For packages imported from a local ``PKGBUILD``, the cache is initialized during package addition.
+
+After importing the files, build or rebuild the package as usual. The service uses the cached sources for builds and VCS version checks. Source checksums are still validated by ``makepkg``.
+
+In order to list cached files, including files from the Git checkout, use:
+
+.. code-block:: shell
+
+   sudo -u ahriman ahriman package-source-list vendor-app
+
+Files are stored in ``cache/<package-base>/`` under the configured service root and are shared across repositories and architectures on the same machine. Package cache cleanup removes these files too. In order to remove the whole package cache, including its Git checkout, use:
+
+.. code-block:: shell
+
+   sudo -u ahriman ahriman package-source-remove vendor-app
+
+These commands operate on the local machine. For remote builds, import the files on each worker which may build the package; the service does not transfer them automatically.
+
 How to update VCS packages
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 

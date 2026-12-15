@@ -111,7 +111,7 @@ class ApplicationRepository(ApplicationProperties):
         """
         def has_local(probe: Package) -> bool:
             cache_dir = self.repository.paths.cache_for(probe.base)
-            return cache_dir.is_dir() and not Sources.has_remotes(cache_dir)
+            return (cache_dir / "PKGBUILD").is_file() and not Sources.has_remotes(cache_dir)
 
         def unknown_aur(probe: Package) -> list[str]:
             packages: list[str] = []

@@ -92,7 +92,7 @@ def test_with_dependencies(application: Application, package_ahriman: Package, p
         "python-installer": package("python-installer"),
     }
 
-    mocker.patch("pathlib.Path.is_dir", autospec=True, side_effect=lambda p: p.name == "python")
+    mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.parent.name == "python")
     package_aur_mock = mocker.patch("ahriman.models.package.Package.from_aur", side_effect=get_package)
     package_local_mock = mocker.patch("ahriman.models.package.Package.from_build", side_effect=get_package)
     packages_mock = mocker.patch("ahriman.application.application.Application._known_packages",

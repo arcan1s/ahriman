@@ -229,6 +229,14 @@ ahriman.application.handlers.sign module
    :no-undoc-members:
    :show-inheritance:
 
+ahriman.application.handlers.source module
+------------------------------------------
+
+.. automodule:: ahriman.application.handlers.source
+   :members:
+   :no-undoc-members:
+   :show-inheritance:
+
 ahriman.application.handlers.statistics module
 ----------------------------------------------
 
