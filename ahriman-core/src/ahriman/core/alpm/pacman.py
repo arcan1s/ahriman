@@ -18,7 +18,6 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 import itertools
-import shutil
 import tarfile
 
 from collections.abc import Iterable, Iterator
@@ -31,7 +30,7 @@ from ahriman.core.alpm.pacman_database import PacmanDatabase
 from ahriman.core.alpm.pacman_handle import PacmanHandle
 from ahriman.core.configuration import Configuration
 from ahriman.core.log import LazyLogging
-from ahriman.core.utils import trim_package
+from ahriman.core.utils import atomic_copy, trim_package
 from ahriman.models.pacman_synchronization import PacmanSynchronization
 from ahriman.models.repository_id import RepositoryId
 
@@ -132,7 +131,7 @@ class Pacman(LazyLogging):
 
         self.logger.info("copy pacman database %s from operating system root to ahriman's home %s", src, dst)
         with self.repository_paths.preserve_owner():
-            shutil.copy(src, dst)
+            atomic_copy(src, dst)
 
     def database_init(self, handle: PacmanHandle, repository: str, architecture: str) -> DB:
         """

@@ -61,7 +61,7 @@ def test_database_copy(pacman: Pacman, mocker: MockerFixture) -> None:
     # root database exists, local database does not
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.is_relative_to(path))
     mkdir_mock = mocker.patch("pathlib.Path.mkdir")
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.core.alpm.pacman.atomic_copy")
     owner_guard_mock = mocker.patch("ahriman.models.repository_paths.RepositoryPaths.preserve_owner")
 
     pacman.database_copy(pacman.handle, database, path, use_ahriman_cache=True)
@@ -79,7 +79,7 @@ def test_database_copy_skip(pacman: Pacman, mocker: MockerFixture) -> None:
     mocker.patch("pathlib.Path.is_dir", return_value=True)
     # root database exists, local database does not
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.is_relative_to(path))
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.core.alpm.pacman.atomic_copy")
 
     pacman.database_copy(pacman.handle, database, path, use_ahriman_cache=False)
     copy_mock.assert_not_called()
@@ -94,7 +94,7 @@ def test_database_copy_no_directory(pacman: Pacman, mocker: MockerFixture) -> No
     mocker.patch("pathlib.Path.is_dir", return_value=False)
     # root database exists, local database does not
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.is_relative_to(path))
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.core.alpm.pacman.atomic_copy")
 
     pacman.database_copy(pacman.handle, database, path, use_ahriman_cache=True)
     copy_mock.assert_not_called()
@@ -109,7 +109,7 @@ def test_database_copy_no_root_file(pacman: Pacman, mocker: MockerFixture) -> No
     mocker.patch("pathlib.Path.is_dir", return_value=True)
     # root database does not exist, local database does not either
     mocker.patch("pathlib.Path.is_file", return_value=False)
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.core.alpm.pacman.atomic_copy")
 
     pacman.database_copy(pacman.handle, database, path, use_ahriman_cache=True)
     copy_mock.assert_not_called()
@@ -123,7 +123,7 @@ def test_database_copy_database_exist(pacman: Pacman, mocker: MockerFixture) -> 
     mocker.patch("pathlib.Path.is_dir", return_value=True)
     # root database exists, local database does either
     mocker.patch("pathlib.Path.is_file", return_value=True)
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.core.alpm.pacman.atomic_copy")
 
     pacman.database_copy(pacman.handle, database, Path("root"), use_ahriman_cache=True)
     copy_mock.assert_not_called()

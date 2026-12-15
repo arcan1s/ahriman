@@ -18,7 +18,7 @@ def test_add_archive(application_packages: ApplicationPackages, package_ahriman:
     must add package from archive
     """
     is_file_mock = mocker.patch("pathlib.Path.is_file", return_value=True)
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.application.application.application_packages.atomic_copy")
 
     application_packages._add_archive(package_ahriman.base)
     is_file_mock.assert_called_once_with()

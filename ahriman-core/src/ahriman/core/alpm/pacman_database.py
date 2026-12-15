@@ -18,7 +18,6 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 import os
-import shutil
 
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -29,6 +28,7 @@ from urllib.parse import urlparse
 from ahriman.core.configuration import Configuration
 from ahriman.core.exceptions import PacmanError
 from ahriman.core.http import SyncHttpClient
+from ahriman.core.utils import atomic_copy
 
 
 class PacmanDatabase(SyncHttpClient):
@@ -67,7 +67,7 @@ class PacmanDatabase(SyncHttpClient):
             remote_path(Path): path to source (remote) file
             local_path(Path): path to locally stored file
         """
-        shutil.copy(remote_path, local_path)
+        atomic_copy(remote_path, local_path)
 
     def download(self, url: str, local_path: Path) -> None:
         """

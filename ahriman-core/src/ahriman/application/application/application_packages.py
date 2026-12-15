@@ -27,7 +27,7 @@ from typing import Any
 from ahriman.application.application.application_properties import ApplicationProperties
 from ahriman.core.build_tools.sources import Sources
 from ahriman.core.exceptions import UnknownPackageError
-from ahriman.core.utils import package_like
+from ahriman.core.utils import atomic_copy, package_like
 from ahriman.models.package import Package
 from ahriman.models.package_source import PackageSource
 from ahriman.models.result import Result
@@ -53,7 +53,7 @@ class ApplicationPackages(ApplicationProperties):
             raise UnknownPackageError(source)
 
         dst = self.repository.paths.packages / local_path.name
-        shutil.copy(local_path, dst)
+        atomic_copy(local_path, dst)
 
     def _add_aur(self, source: str, username: str | None) -> None:
         """

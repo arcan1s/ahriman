@@ -12,7 +12,7 @@ def test_copy(mocker: MockerFixture) -> None:
     """
     must copy local database file
     """
-    copy_mock = mocker.patch("shutil.copy")
+    copy_mock = mocker.patch("ahriman.core.alpm.pacman_database.atomic_copy")
     PacmanDatabase.copy(Path("remote"), Path("local"))
     copy_mock.assert_called_once_with(Path("remote"), Path("local"))
 
