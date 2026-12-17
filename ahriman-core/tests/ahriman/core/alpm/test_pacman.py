@@ -273,15 +273,15 @@ def test_packages(pacman: Pacman) -> None:
     """
     packages = pacman.packages()
     assert packages
-    assert "pacman" in packages
+    assert any(package.package_name == "pacman" and package.version for package in packages)
 
 
 def test_packages_with_provides(pacman: Pacman) -> None:
     """
     package list must contain provides packages
     """
-    assert "sh" in pacman.packages()
-    assert "mysql" in pacman.packages()  # mariadb
+    assert "sh" in {package.package_name for package in pacman.packages()}
+    assert "mysql" in {package.package_name for package in pacman.packages()}  # mariadb
 
 
 def test_package_provided_by(pacman: Pacman) -> None:

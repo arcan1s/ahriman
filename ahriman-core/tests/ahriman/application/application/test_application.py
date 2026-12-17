@@ -7,6 +7,7 @@ from ahriman.application.application import Application
 from ahriman.core.tree import Tree
 from ahriman.models.build_plan import BuildPlan, BuildPlanReason
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency, VersionBoundary
 from ahriman.models.package_description import PackageDescription
 from ahriman.models.result import Result
 
@@ -18,7 +19,7 @@ def test_known_packages(application: Application, package_ahriman: Package, mock
     mocker.patch("ahriman.core.repository.repository.Repository.packages", return_value=[package_ahriman])
     packages = application._known_packages()
     assert len(packages) > 1
-    assert package_ahriman.base in packages
+    assert PackageDependency(package_ahriman.base, package_ahriman.version) in packages
 
 
 def test_on_result(application: Application, package_ahriman: Package, mocker: MockerFixture) -> None:
@@ -72,7 +73,7 @@ def test_with_dependencies(application: Application, package_ahriman: Package, p
         mock = MagicMock()
         mock.base = package_base
         mock.depends_build = []
-        mock.packages_full = [package_base]
+        mock.packages_full = [PackageDependency(package_base)]
         return mock
 
     def get_package(name: str | Path, *_args: Any, **_kwargs: Any) -> Package:
@@ -82,8 +83,15 @@ def test_with_dependencies(application: Application, package_ahriman: Package, p
     package_python_schedule.packages = {
         package_python_schedule.base: package_python_schedule.packages[package_python_schedule.base]
     }
-    package_ahriman.packages[package_ahriman.base].depends = ["devtools", "python", package_python_schedule.base]
-    package_ahriman.packages[package_ahriman.base].make_depends = ["python-build", "python-installer"]
+    package_ahriman.packages[package_ahriman.base].depends = [
+        PackageDependency("devtools"),
+        PackageDependency("python"),
+        PackageDependency(package_python_schedule.base),
+    ]
+    package_ahriman.packages[package_ahriman.base].make_depends = [
+        PackageDependency("python-build"),
+        PackageDependency("python-installer"),
+    ]
 
     packages = {
         package_ahriman.base: package_ahriman,
@@ -95,8 +103,11 @@ def test_with_dependencies(application: Application, package_ahriman: Package, p
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.parent.name == "python")
     package_aur_mock = mocker.patch("ahriman.models.package.Package.from_aur", side_effect=get_package)
     package_local_mock = mocker.patch("ahriman.models.package.Package.from_build", side_effect=get_package)
-    packages_mock = mocker.patch("ahriman.application.application.Application._known_packages",
-                                 return_value={"devtools", "python-build", "python-pytest"})
+    packages_mock = mocker.patch("ahriman.application.application.Application._known_packages", return_value={
+        PackageDependency("devtools"),
+        PackageDependency("python-build"),
+        PackageDependency("python-pytest"),
+    })
     status_client_mock = mocker.patch("ahriman.core.status.Client.set_unknown")
 
     plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
@@ -124,7 +135,7 @@ def test_with_dependencies_split(application: Application, package_ahriman: Pack
     """
     must preserve resolved subpackages during dependency resolution
     """
-    def package(package_base: str, package_name: str, dependencies: list[str]) -> Package:
+    def package(package_base: str, package_name: str, dependencies: list[PackageDependency]) -> Package:
         return Package(
             base=package_base,
             version="1-1",
@@ -133,17 +144,17 @@ def test_with_dependencies_split(application: Application, package_ahriman: Pack
         )
 
     packages = {
-        "ahriman-core": package("ahriman", "ahriman-core", ["python-tree-sitter-bash"]),
-        "ahriman-web": package("ahriman", "ahriman-web", ["ahriman-core"]),
+        "ahriman-core": package("ahriman", "ahriman-core", [PackageDependency("python-tree-sitter-bash")]),
+        "ahriman-web": package("ahriman", "ahriman-web", [PackageDependency("ahriman-core")]),
         "python-tree-sitter-bash": package("python-tree-sitter-bash", "python-tree-sitter-bash", []),
     }
     mocker.patch("ahriman.application.application.Application._known_packages", return_value=set())
-    mocker.patch("pathlib.Path.is_dir", return_value=False)
+    mocker.patch("pathlib.Path.is_file", return_value=False)
     mocker.patch("ahriman.models.package.Package.from_aur", side_effect=lambda name, *args, **kwargs: packages[name])
     mocker.patch("ahriman.core.status.Client.set_unknown")
 
     plan = BuildPlan().update([
-        package("ahriman", "ahriman", ["ahriman-core", "ahriman-web"])
+        package("ahriman", "ahriman", [PackageDependency("ahriman-core"), PackageDependency("ahriman-web")])
     ], BuildPlanReason.MANUAL_REQUEST)
     result = application.with_dependencies(plan, process_dependencies=True)
     assert [[item.base for item in level] for level in Tree.resolve(result)] == [
@@ -165,14 +176,20 @@ def test_with_dependencies_exception(application: Application, package_ahriman: 
         mock = MagicMock()
         mock.base = package_base
         mock.depends_build = []
-        mock.packages_full = [package_base]
+        mock.packages_full = [PackageDependency(package_base)]
         return mock
 
     package_python_schedule.packages = {
         package_python_schedule.base: package_python_schedule.packages[package_python_schedule.base]
     }
-    package_ahriman.packages[package_ahriman.base].depends = ["devtools", package_python_schedule.base]
-    package_ahriman.packages[package_ahriman.base].make_depends = ["python-build", "python-installer"]
+    package_ahriman.packages[package_ahriman.base].depends = [
+        PackageDependency("devtools"),
+        PackageDependency(package_python_schedule.base),
+    ]
+    package_ahriman.packages[package_ahriman.base].make_depends = [
+        PackageDependency("python-build"),
+        PackageDependency("python-installer"),
+    ]
     package_python_installer = package("python-installer")
 
     packages = {
@@ -182,17 +199,24 @@ def test_with_dependencies_exception(application: Application, package_ahriman: 
         "python-installer": package_python_installer,
     }
 
-    mocker.patch("pathlib.Path.is_dir", autospec=True, side_effect=lambda p: p.name == "python")
-    mocker.patch("ahriman.models.package.Package.from_aur", side_effect=lambda *args: packages[args[0]])
-    mocker.patch("ahriman.models.package.Package.from_build", side_effect=Exception)
+    mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p.parent.name == "python")
+    mocker.patch("ahriman.models.package.Package.from_aur", side_effect=lambda name, *args, **kwargs: packages[name])
+    local = mocker.patch("ahriman.models.package.Package.from_build", side_effect=Exception)
     mocker.patch("ahriman.application.application.Application._known_packages",
-                 return_value={"devtools", "python-build"})
+                 return_value={
+                     PackageDependency("devtools"),
+                     PackageDependency("python-build"),
+                     PackageDependency("python-pytest"),
+                 })
+    mocker.patch("ahriman.core.status.Client.set_unknown")
     failed_mock = mocker.patch("ahriman.core.status.Client.set_failed")
 
     plan = BuildPlan().update([package_ahriman, package_python_installer], BuildPlanReason.REGULAR_UPDATE)
     application.with_dependencies(plan, process_dependencies=True)
     assert plan.packages == [package_python_installer]
     failed_mock.assert_called_once_with(package_ahriman.base)
+    local.assert_called_once_with(application.repository.paths.cache_for("python"),
+                                  "x86_64", package_python_schedule.packager)
 
 
 def test_with_dependencies_skip(application: Application, package_ahriman: Package, mocker: MockerFixture) -> None:
@@ -207,3 +231,26 @@ def test_with_dependencies_skip(application: Application, package_ahriman: Packa
 
     assert not application.with_dependencies(BuildPlan(), process_dependencies=True)
     packages_mock.assert_not_called()
+
+
+def test_with_dependencies_source_version_remote_incompatible(application: Application, package_ahriman: Package,
+                                                              mocker: MockerFixture) -> None:
+    """
+    must mark the dependency as missing when the remote version is incompatible
+    """
+    package_ahriman.packages = {
+        package_ahriman.base: PackageDescription(depends=[
+            PackageDependency("virtual", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        ]),
+    }
+    provider = Package(base="provider", version="9", remote=package_ahriman.remote, packages={
+                       "provider": PackageDescription(provides=[PackageDependency("virtual", "1")])})
+    mocker.patch("ahriman.application.application.Application._known_packages",
+                 return_value={PackageDependency("virtual", "1")})
+    mocker.patch("pathlib.Path.is_file", return_value=False)
+    mocker.patch("ahriman.models.package.Package.from_aur", return_value=provider)
+    failed_mock = mocker.patch("ahriman.core.status.Client.set_failed")
+
+    plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
+    assert not application.with_dependencies(plan, process_dependencies=True)
+    failed_mock.assert_called_once_with(package_ahriman.base)

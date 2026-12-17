@@ -28,6 +28,7 @@ from ahriman.core.alpm.pacman_handle import PacmanHandle
 from ahriman.core.alpm.remote import AUR, Official, OfficialSyncdb
 from ahriman.core.log import LazyLogging
 from ahriman.core.utils import dataclass_view, full_version, list_flatmap, parse_version, srcinfo_property_list
+from ahriman.models.package_dependency import PackageDependency
 from ahriman.models.package_description import PackageDescription
 from ahriman.models.package_source import PackageSource
 from ahriman.models.pkgbuild import Pkgbuild
@@ -76,52 +77,56 @@ class Package(LazyLogging):
     packager: str | None = None
 
     @property
-    def depends(self) -> list[str]:
+    def depends(self) -> list[PackageDependency]:
         """
         get package base dependencies
 
         Returns:
-            list[str]: sum of dependencies per each package
+            list[PackageDependency]: sum of dependencies per each package
         """
         return list_flatmap(self.packages.values(), lambda package: package.depends)
 
     @property
-    def depends_build(self) -> set[str]:
+    def depends_build(self) -> set[PackageDependency]:
         """
         get full list of external dependencies which has to be installed for build process
 
         Returns:
-            set[str]: full dependencies list used by devtools
+            set[PackageDependency]: full dependencies list used by devtools
         """
-        return (set(self.depends) | set(self.depends_make) | set(self.depends_check)).difference(self.packages_full)
+        provided = self.packages_full
+        return {
+            dependency for dependency in set(self.depends) | set(self.depends_make) | set(self.depends_check)
+            if not any(dependency.is_satisfied_by(provider) for provider in provided)
+        }
 
     @property
-    def depends_check(self) -> list[str]:
+    def depends_check(self) -> list[PackageDependency]:
         """
         get package test dependencies
 
         Returns:
-            list[str]: sum of test dependencies per each package
+            list[PackageDependency]: sum of test dependencies per each package
         """
         return list_flatmap(self.packages.values(), lambda package: package.check_depends)
 
     @property
-    def depends_make(self) -> list[str]:
+    def depends_make(self) -> list[PackageDependency]:
         """
         get package make dependencies
 
         Returns:
-            list[str]: sum of make dependencies per each package
+            list[PackageDependency]: sum of make dependencies per each package
         """
         return list_flatmap(self.packages.values(), lambda package: package.make_depends)
 
     @property
-    def depends_opt(self) -> list[str]:
+    def depends_opt(self) -> list[PackageDependency]:
         """
         get package optional dependencies
 
         Returns:
-            list[str]: sum of optional dependencies per each package
+            list[PackageDependency]: sum of optional dependencies per each package
         """
         return list_flatmap(self.packages.values(), lambda package: package.opt_depends)
 
@@ -161,16 +166,16 @@ class Package(LazyLogging):
         return list_flatmap(self.packages.values(), lambda package: package.licenses)
 
     @property
-    def packages_full(self) -> list[str]:
+    def packages_full(self) -> list[PackageDependency]:
         """
         get full packages list including provides
 
         Returns:
-            list[str]: full list of packages which this base contains
+            list[PackageDependency]: full list of packages which this base contains
         """
         packages = set()
         for package, properties in self.packages.items():
-            packages.add(package)
+            packages.add(PackageDependency(package, self.version))
             packages.update(properties.provides)
         return sorted(packages)
 
@@ -243,10 +248,26 @@ class Package(LazyLogging):
 
         packages = {
             package: PackageDescription(
-                depends=srcinfo_property_list("depends", pkgbuild, properties, architecture=architecture),
-                make_depends=srcinfo_property_list("makedepends", pkgbuild, properties, architecture=architecture),
-                opt_depends=srcinfo_property_list("optdepends", pkgbuild, properties, architecture=architecture),
-                check_depends=srcinfo_property_list("checkdepends", pkgbuild, properties, architecture=architecture),
+                depends=[
+                    PackageDependency.parse(entry)
+                    for entry in srcinfo_property_list("depends", pkgbuild, properties, architecture=architecture)
+                ],
+                make_depends=[
+                    PackageDependency.parse(entry)
+                    for entry in srcinfo_property_list("makedepends", pkgbuild, properties, architecture=architecture)
+                ],
+                opt_depends=[
+                    PackageDependency.parse(entry)
+                    for entry in srcinfo_property_list("optdepends", pkgbuild, properties, architecture=architecture)
+                ],
+                check_depends=[
+                    PackageDependency.parse(entry)
+                    for entry in srcinfo_property_list("checkdepends", pkgbuild, properties, architecture=architecture)
+                ],
+                provides=[
+                    PackageDependency.parse(entry)
+                    for entry in srcinfo_property_list("provides", pkgbuild, properties, architecture=architecture)
+                ],
             )
             for package, properties in pkgbuild.packages().items()
         }
@@ -279,17 +300,14 @@ class Package(LazyLogging):
         Returns:
             Self: package properties
         """
-        packages_json = dump.get("packages") or {}
-        packages = {
-            key: PackageDescription.from_json(value)
-            for key, value in packages_json.items()
-        }
-        remote = dump.get("remote") or {}
         return cls(
             base=dump["base"],
             version=dump["version"],
-            remote=RemoteSource.from_json(remote),
-            packages=packages,
+            remote=RemoteSource.from_json(dump.get("remote", {})),
+            packages={
+                key: PackageDescription.from_json(value)
+                for key, value in dump.get("packages", {}).items()
+            },
             packager=dump.get("packager"),
         )
 

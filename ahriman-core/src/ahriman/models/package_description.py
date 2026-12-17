@@ -17,13 +17,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from pathlib import Path
 from pyalpm import Package  # type: ignore[import-not-found]
 from typing import Any, Self
 
-from ahriman.core.utils import dataclass_view, filter_json, trim_package
+from ahriman.core.utils import dataclass_view
 from ahriman.models.aur_package import AURPackage
+from ahriman.models.package_dependency import PackageDependency
 
 
 @dataclass(kw_only=True)
@@ -35,16 +36,16 @@ class PackageDescription:
         architecture(str | None): package architecture
         archive_size(int | None): package archive size
         build_date(int | None): package build date
-        check_depends(list[str]): package dependencies list used for check functions
-        depends(list[str]): package dependencies list
-        opt_depends(list[str]): optional package dependencies list
-        make_depends(list[str]): package dependencies list used for building
+        check_depends(list[PackageDependency]): package dependencies list used for check functions
+        depends(list[PackageDependency]): package dependencies list
+        opt_depends(list[PackageDependency]): optional package dependencies list
+        make_depends(list[PackageDependency]): package dependencies list used for building
         description(str | None): package description
         filename(str | None): package archive name
         groups(list[str]): package groups
         installed_size(int | None): package installed size
         licenses(list[str]): package licenses list
-        provides(list[str]): list of provided packages
+        provides(list[PackageDependency]): list of provided packages
         url(str | None): package url
 
     Examples:
@@ -71,27 +72,17 @@ class PackageDescription:
     architecture: str | None = None
     archive_size: int | None = None
     build_date: int | None = None
-    depends: list[str] = field(default_factory=list)
-    make_depends: list[str] = field(default_factory=list)
-    opt_depends: list[str] = field(default_factory=list)
-    check_depends: list[str] = field(default_factory=list)
+    depends: list[PackageDependency] = field(default_factory=list)
+    make_depends: list[PackageDependency] = field(default_factory=list)
+    opt_depends: list[PackageDependency] = field(default_factory=list)
+    check_depends: list[PackageDependency] = field(default_factory=list)
     description: str | None = None
     filename: str | None = None
     groups: list[str] = field(default_factory=list)
     installed_size: int | None = None
     licenses: list[str] = field(default_factory=list)
-    provides: list[str] = field(default_factory=list)
+    provides: list[PackageDependency] = field(default_factory=list)
     url: str | None = None
-
-    def __post_init__(self) -> None:
-        """
-        update packages lists accordingly
-        """
-        self.depends = [trim_package(package) for package in self.depends]
-        self.make_depends = [trim_package(package) for package in self.make_depends]
-        self.opt_depends = [trim_package(package) for package in self.opt_depends]
-        self.check_depends = [trim_package(package) for package in self.check_depends]
-        self.provides = [trim_package(package) for package in self.provides]
 
     @property
     def filepath(self) -> Path | None:
@@ -116,13 +107,13 @@ class PackageDescription:
         """
         return cls(
             build_date=int(package.last_modified.timestamp()),
-            depends=package.depends,
-            make_depends=package.make_depends,
-            opt_depends=package.opt_depends,
-            check_depends=package.check_depends,
+            depends=[PackageDependency.parse(entry) for entry in package.depends],
+            make_depends=[PackageDependency.parse(entry) for entry in package.make_depends],
+            opt_depends=[PackageDependency.parse(entry) for entry in package.opt_depends],
+            check_depends=[PackageDependency.parse(entry) for entry in package.check_depends],
             description=package.description,
             licenses=package.license,
-            provides=package.provides,
+            provides=[PackageDependency.parse(entry, package.version) for entry in package.provides],
             url=package.url,
         )
 
@@ -137,9 +128,22 @@ class PackageDescription:
         Returns:
             Self: package properties
         """
-        # filter to only known fields
-        known_fields = [pair.name for pair in fields(cls)]
-        return cls(**filter_json(dump, known_fields))
+        return cls(
+            architecture=dump.get("architecture"),
+            archive_size=dump.get("archive_size"),
+            build_date=dump.get("build_date"),
+            depends=[PackageDependency.parse(entry) for entry in dump.get("depends", [])],
+            make_depends=[PackageDependency.parse(entry) for entry in dump.get("make_depends", [])],
+            opt_depends=[PackageDependency.parse(entry) for entry in dump.get("opt_depends", [])],
+            check_depends=[PackageDependency.parse(entry) for entry in dump.get("check_depends", [])],
+            description=dump.get("description"),
+            filename=dump.get("filename"),
+            groups=dump.get("groups", []),
+            installed_size=dump.get("installed_size"),
+            licenses=dump.get("licenses", []),
+            provides=[PackageDependency.parse(entry) for entry in dump.get("provides", [])],
+            url=dump.get("url"),
+        )
 
     @classmethod
     def from_package(cls, package: Package, path: Path) -> Self:
@@ -157,16 +161,16 @@ class PackageDescription:
             architecture=package.arch,
             archive_size=package.size,
             build_date=package.builddate,
-            depends=package.depends,
-            make_depends=package.makedepends,
-            opt_depends=package.optdepends,
-            check_depends=package.checkdepends,
+            depends=[PackageDependency.parse(entry) for entry in package.depends],
+            make_depends=[PackageDependency.parse(entry) for entry in package.makedepends],
+            opt_depends=[PackageDependency.parse(entry) for entry in package.optdepends],
+            check_depends=[PackageDependency.parse(entry) for entry in package.checkdepends],
             description=package.desc,
             filename=path.name,
             groups=package.groups,
             installed_size=package.isize,
             licenses=package.licenses,
-            provides=package.provides,
+            provides=[PackageDependency.parse(entry, package.version) for entry in package.provides],
             url=package.url,
         )
 

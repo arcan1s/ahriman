@@ -552,18 +552,6 @@ def test_symlink_relative(mocker: MockerFixture) -> None:
     ])
 
 
-def test_trim_package() -> None:
-    """
-    must trim package version
-    """
-    assert trim_package("package=1") == "package"
-    assert trim_package("package>=1") == "package"
-    assert trim_package("package>1") == "package"
-    assert trim_package("package<1") == "package"
-    assert trim_package("package<=1") == "package"
-    assert trim_package("package: a description") == "package"
-
-
 def test_utcnow() -> None:
     """
     must generate correct timestamp

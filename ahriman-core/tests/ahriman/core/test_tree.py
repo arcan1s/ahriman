@@ -3,6 +3,7 @@ import pytest
 from ahriman.core.exceptions import DependencyResolutionError, PartitionError
 from ahriman.core.tree import Leaf, Tree
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency
 from ahriman.models.package_description import PackageDescription
 from ahriman.models.package_source import PackageSource
 from ahriman.models.remote_source import RemoteSource
@@ -63,7 +64,7 @@ def test_tree_balance() -> None:
             base="package3",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package3": PackageDescription(depends=["package1"])},
+            packages={"package3": PackageDescription(depends=[PackageDependency("package1")])},
         )
     )
     leaf4 = Leaf(
@@ -168,7 +169,7 @@ def test_tree_levels_sorted() -> None:
             base="package2",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package2": PackageDescription(depends=["package1"])},
+            packages={"package2": PackageDescription(depends=[PackageDependency("package1")])},
         )
     )
     leaf3 = Leaf(
@@ -176,7 +177,7 @@ def test_tree_levels_sorted() -> None:
             base="package3",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package3": PackageDescription(depends=["package1"])},
+            packages={"package3": PackageDescription(depends=[PackageDependency("package1")])},
         )
     )
     leaf4 = Leaf(
@@ -184,7 +185,7 @@ def test_tree_levels_sorted() -> None:
             base="package4",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package4": PackageDescription(depends=["package3"])},
+            packages={"package4": PackageDescription(depends=[PackageDependency("package3")])},
         )
     )
 
@@ -204,7 +205,7 @@ def test_tree_levels_provides() -> None:
             base="package1",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package1": PackageDescription(depends=["package3"])},
+            packages={"package1": PackageDescription(depends=[PackageDependency("package3")])},
         )
     )
     leaf2 = Leaf(
@@ -212,7 +213,7 @@ def test_tree_levels_provides() -> None:
             base="package2",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package2": PackageDescription(provides=["package3"])},
+            packages={"package2": PackageDescription(provides=[PackageDependency("package3")])},
         )
     )
 
@@ -238,7 +239,7 @@ def test_tree_partitions() -> None:
             base="package2",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package2": PackageDescription(depends=["package1"])},
+            packages={"package2": PackageDescription(depends=[PackageDependency("package1")])},
         )
     )
     leaf3 = Leaf(
@@ -246,7 +247,7 @@ def test_tree_partitions() -> None:
             base="package3",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package3": PackageDescription(depends=["package1"])},
+            packages={"package3": PackageDescription(depends=[PackageDependency("package1")])},
         )
     )
     leaf4 = Leaf(
@@ -262,7 +263,7 @@ def test_tree_partitions() -> None:
             base="package5",
             version="1.0.0",
             remote=RemoteSource(source=PackageSource.AUR),
-            packages={"package5": PackageDescription(depends=["package2"])},
+            packages={"package5": PackageDescription(depends=[PackageDependency("package2")])},
         )
     )
 

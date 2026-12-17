@@ -19,6 +19,7 @@
 #
 # pylint: disable=too-many-lines
 import contextlib
+import copy
 import datetime
 import io
 import itertools
@@ -30,7 +31,7 @@ import shutil
 import subprocess
 
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from dataclasses import asdict
+from dataclasses import fields, is_dataclass
 from filelock import FileLock
 from pathlib import Path
 from pwd import getpwuid
@@ -63,7 +64,6 @@ __all__ = [
     "srcinfo_property",
     "srcinfo_property_list",
     "symlink_relative",
-    "trim_package",
     "utcnow",
     "walk",
 ]
@@ -260,7 +260,22 @@ def dataclass_view(instance: Any) -> dict[str, Any]:
     Returns:
         dict[str, Any]: JSON representation of the dataclass with empty field removed
     """
-    return asdict(instance, dict_factory=lambda fields: {key: value for key, value in fields if value is not None})
+    def serialize(value: Any) -> Any:
+        if callable(view := getattr(value, "view", None)):
+            return view()
+        if is_dataclass(value):
+            return dataclass_view(value)
+        if isinstance(value, dict):
+            return {serialize(key): serialize(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [serialize(item) for item in value]
+        return copy.deepcopy(value)
+
+    return {
+        field.name: serialize(value)
+        for field in fields(instance)
+        if (value := getattr(instance, field.name)) is not None
+    }
 
 
 def extract_user() -> str | None:
@@ -582,23 +597,6 @@ def symlink_relative(symlink: Path, source: Path) -> None:
         source(Path): source file to be symlinked
     """
     symlink.symlink_to(source.relative_to(symlink.parent, walk_up=True))
-
-
-def trim_package(package_name: str) -> str:
-    """
-    remove version bound and description from package name. Pacman allows to specify version bound (=, <=, >= etc.) for
-    packages in dependencies and also allows to specify description (via ``:``); this function removes trailing parts
-    and return exact package name
-
-    Args:
-        package_name(str): source package name
-
-    Returns:
-        str: package name without description or version bound
-    """
-    for symbol in ("<", "=", ">", ":"):
-        package_name, *_ = package_name.split(symbol, maxsplit=1)
-    return package_name
 
 
 def utcnow() -> datetime.datetime:

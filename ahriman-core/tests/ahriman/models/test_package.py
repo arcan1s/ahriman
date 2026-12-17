@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, PropertyMock, call as MockCall
 from ahriman.core.alpm.pacman import Pacman
 from ahriman.models.aur_package import AURPackage
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency, VersionBoundary
 from ahriman.models.package_description import PackageDescription
 from ahriman.models.pkgbuild import Pkgbuild
 
@@ -54,9 +55,16 @@ def test_depends_build_with_version_and_overlap(mocker: MockerFixture, resource_
 
     package_gcc10 = Package.from_build(Path("local"), "x86_64", None)
     assert package_gcc10.depends_build == {
-        "glibc", "zstd",  # depends
-        "doxygen", "binutils", "git", "libmpc", "python",  # make depends
-        "dejagnu", "inetutils",  # check depends
+        PackageDependency("glibc", "2.27", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        PackageDependency("zstd"),  # depends
+        PackageDependency("doxygen"),
+        PackageDependency("binutils"),
+        PackageDependency("binutils", "2.28", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        PackageDependency("git"),
+        PackageDependency("libmpc"),
+        PackageDependency("python"),  # make depends
+        PackageDependency("dejagnu"),
+        PackageDependency("inetutils"),  # check depends
     }
 
 
@@ -130,8 +138,11 @@ def test_packages_full(package_ahriman: Package) -> None:
     """
     must return full list of packages including provides
     """
-    package_ahriman.packages[package_ahriman.base].provides = [f"{package_ahriman.base}-git"]
-    assert package_ahriman.packages_full == [package_ahriman.base, f"{package_ahriman.base}-git"]
+    package_ahriman.packages[package_ahriman.base].provides = [PackageDependency(f"{package_ahriman.base}-git")]
+    assert package_ahriman.packages_full == [
+        PackageDependency(package_ahriman.base, package_ahriman.version),
+        PackageDependency(f"{package_ahriman.base}-git"),
+    ]
 
 
 def test_from_archive(package_ahriman: Package, pyalpm_package_ahriman: MagicMock, mocker: MockerFixture) -> None:
@@ -211,22 +222,61 @@ def test_from_build_multiple_packages(mocker: MockerFixture, resource_path_root:
     package = Package.from_build(Path("path"), "x86_64", None)
     assert package.packages == {
         "gcc10": PackageDescription(
-            depends=["gcc10-libs=10.5.0-2", "binutils>=2.28", "libmpc", "zstd"],
-            make_depends=["binutils", "doxygen", "git", "libmpc", "python"],
+            depends=[
+                PackageDependency("gcc10-libs", "10.5.0-2"),
+                PackageDependency("binutils", "2.28", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+                PackageDependency("libmpc"),
+                PackageDependency("zstd"),
+            ],
+            make_depends=[
+                PackageDependency("binutils"),
+                PackageDependency("doxygen"),
+                PackageDependency("git"),
+                PackageDependency("libmpc"),
+                PackageDependency("python"),
+            ],
             opt_depends=[],
-            check_depends=["dejagnu", "inetutils"],
+            check_depends=[
+                PackageDependency("dejagnu"),
+                PackageDependency("inetutils"),
+            ],
         ),
         "gcc10-libs": PackageDescription(
-            depends=["glibc>=2.27"],
-            make_depends=["binutils", "doxygen", "git", "libmpc", "python"],
+            depends=[PackageDependency("glibc", "2.27", VersionBoundary.GREATER_THAN_OR_EQUAL_TO)],
+            make_depends=[
+                PackageDependency("binutils"),
+                PackageDependency("doxygen"),
+                PackageDependency("git"),
+                PackageDependency("libmpc"),
+                PackageDependency("python"),
+            ],
             opt_depends=[],
-            check_depends=["dejagnu", "inetutils"],
+            check_depends=[
+                PackageDependency("dejagnu"),
+                PackageDependency("inetutils"),
+            ],
+            provides=[
+                PackageDependency("libgfortran.so"),
+                PackageDependency("libubsan.so"),
+                PackageDependency("libasan.so"),
+                PackageDependency("libtsan.so"),
+                PackageDependency("liblsan.so"),
+            ],
         ),
         "gcc10-fortran": PackageDescription(
-            depends=["gcc10=10.5.0-2"],
-            make_depends=["binutils", "doxygen", "git", "libmpc", "python"],
+            depends=[PackageDependency("gcc10", "10.5.0-2")],
+            make_depends=[
+                PackageDependency("binutils"),
+                PackageDependency("doxygen"),
+                PackageDependency("git"),
+                PackageDependency("libmpc"),
+                PackageDependency("python"),
+            ],
             opt_depends=[],
-            check_depends=["dejagnu", "inetutils"],
+            check_depends=[
+                PackageDependency("dejagnu"),
+                PackageDependency("inetutils"),
+            ],
         ),
     }
 
@@ -241,19 +291,19 @@ def test_from_build_architecture(mocker: MockerFixture, resource_path_root: Path
     package = Package.from_build(Path("path"), "x86_64", None)
     assert package.packages == {
         "jellyfin-ffmpeg6-bin": PackageDescription(
-            depends=["glibc"],
+            depends=[PackageDependency("glibc", "2.23", VersionBoundary.GREATER_THAN_OR_EQUAL_TO)],
             make_depends=[],
             opt_depends=[
-                "intel-media-driver: for Intel VAAPI support (Broadwell and newer)",
-                "intel-media-sdk: for Intel Quick Sync Video",
-                "onevpl-intel-gpu: for Intel Quick Sync Video (12th Gen and newer)",
-                "intel-compute-runtime: for Intel OpenCL runtime based Tonemapping",
-                "libva-intel-driver: for Intel legacy VAAPI support (10th Gen and older)",
-                "libva-mesa-driver: for AMD VAAPI support",
-                "nvidia-utils: for Nvidia NVDEC/NVENC support",
-                "opencl-amd: for AMD OpenCL runtime based Tonemapping",
-                "vulkan-radeon: for AMD RADV Vulkan support",
-                "vulkan-intel: for Intel ANV Vulkan support",
+                PackageDependency("intel-media-driver"),
+                PackageDependency("intel-media-sdk"),
+                PackageDependency("onevpl-intel-gpu"),
+                PackageDependency("intel-compute-runtime"),
+                PackageDependency("libva-intel-driver"),
+                PackageDependency("libva-mesa-driver"),
+                PackageDependency("nvidia-utils"),
+                PackageDependency("opencl-amd"),
+                PackageDependency("vulkan-radeon"),
+                PackageDependency("vulkan-intel"),
             ],
         ),
     }
