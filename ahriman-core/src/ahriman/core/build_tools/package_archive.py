@@ -29,6 +29,7 @@ from ahriman.core.utils import walk
 from ahriman.models.dependencies import Dependencies
 from ahriman.models.filesystem_package import FilesystemPackage
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency
 from ahriman.models.scan_paths import ScanPaths
 
 
@@ -120,8 +121,8 @@ class PackageArchive:
             pacman_package = OfficialSyncdb.info(package_name, pacman=self.pacman)
             return FilesystemPackage(
                 package_name=package_name,
-                depends=set(pacman_package.depends),
-                opt_depends=set(pacman_package.opt_depends),
+                depends={PackageDependency.parse(dependency) for dependency in pacman_package.depends},
+                opt_depends={PackageDependency.parse(dependency) for dependency in pacman_package.opt_depends},
             )
         except UnknownPackageError:
             return FilesystemPackage(package_name=package_name, depends=set(), opt_depends=set())

@@ -53,6 +53,6 @@ class PackagePrinter(StringPrinter):
             Property("Version", self.package.version, is_required=True),
             Property("Groups", " ".join(self.package.groups)),
             Property("Licenses", " ".join(self.package.licenses)),
-            Property("Depends", " ".join(self.package.depends)),
+            Property("Depends", " ".join(dependency.view() for dependency in self.package.depends)),
             Property("Status", self.status.pretty_print(), is_required=True),
         ]

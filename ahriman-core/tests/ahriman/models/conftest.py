@@ -6,7 +6,6 @@ from unittest.mock import MagicMock, PropertyMock
 from ahriman import __version__
 from ahriman.models.build_status import BuildStatus, BuildStatusEnum
 from ahriman.models.counters import Counters
-from ahriman.models.filesystem_package import FilesystemPackage
 from ahriman.models.internal_status import InternalStatus
 from ahriman.models.package_description import PackageDescription
 from ahriman.models.pkgbuild import Pkgbuild
@@ -40,17 +39,6 @@ def counters() -> Counters:
         failed=4,
         success=0,
     )
-
-
-@pytest.fixture
-def filesystem_package() -> FilesystemPackage:
-    """
-    filesystem_package fixture
-
-    Returns:
-        FilesystemPackage: filesystem package test instance
-    """
-    return FilesystemPackage(package_name="package", depends={"dependency"}, opt_depends={"optional"})
 
 
 @pytest.fixture
@@ -103,15 +91,25 @@ def pyalpm_package_description_ahriman(package_description_ahriman: PackageDescr
     mock = MagicMock()
     type(mock).arch = PropertyMock(return_value=package_description_ahriman.architecture)
     type(mock).builddate = PropertyMock(return_value=package_description_ahriman.build_date)
-    type(mock).depends = PropertyMock(return_value=package_description_ahriman.depends)
-    type(mock).makedepends = PropertyMock(return_value=package_description_ahriman.make_depends)
-    type(mock).optdepends = PropertyMock(return_value=package_description_ahriman.opt_depends)
-    type(mock).checkdepends = PropertyMock(return_value=package_description_ahriman.check_depends)
+    type(mock).depends = PropertyMock(return_value=[
+        dependency.view() for dependency in package_description_ahriman.depends
+    ])
+    type(mock).makedepends = PropertyMock(return_value=[
+        dependency.view() for dependency in package_description_ahriman.make_depends
+    ])
+    type(mock).optdepends = PropertyMock(return_value=[
+        dependency.view() for dependency in package_description_ahriman.opt_depends
+    ])
+    type(mock).checkdepends = PropertyMock(return_value=[
+        dependency.view() for dependency in package_description_ahriman.check_depends
+    ])
     type(mock).desc = PropertyMock(return_value=package_description_ahriman.description)
     type(mock).groups = PropertyMock(return_value=package_description_ahriman.groups)
     type(mock).isize = PropertyMock(return_value=package_description_ahriman.installed_size)
     type(mock).licenses = PropertyMock(return_value=package_description_ahriman.licenses)
     type(mock).size = PropertyMock(return_value=package_description_ahriman.archive_size)
-    type(mock).provides = PropertyMock(return_value=package_description_ahriman.provides)
+    type(mock).provides = PropertyMock(return_value=[
+        dependency.view() for dependency in package_description_ahriman.provides
+    ])
     type(mock).url = PropertyMock(return_value=package_description_ahriman.url)
     return mock
