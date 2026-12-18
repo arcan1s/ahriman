@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, PropertyMock
 from ahriman.core.build_tools.package_archive import PackageArchive
 from ahriman.core.exceptions import UnknownPackageError
 from ahriman.models.filesystem_package import FilesystemPackage
+from ahriman.models.package_dependency import PackageDependency
 
 
 def test_dynamic_needed(mocker: MockerFixture) -> None:
@@ -60,8 +61,8 @@ def test_load_pacman_package(package_archive_ahriman: PackageArchive, mocker: Mo
 
     assert package_archive_ahriman._load_pacman_package(path) == FilesystemPackage(
         package_name=package_archive_ahriman.package.base,
-        depends={"depends"},
-        opt_depends={"opt_depends"},
+        depends={PackageDependency("depends")},
+        opt_depends={PackageDependency("opt_depends")},
     )
     info_mock.assert_called_once_with(package_archive_ahriman.package.base, pacman=package_archive_ahriman.pacman)
 
@@ -139,11 +140,12 @@ def test_refine_dependencies(package_archive_ahriman: PackageArchive, mocker: Mo
     path5 = Path("usr") / "share" / "applications"
     path6 = Path("etc")
 
-    package1 = FilesystemPackage(package_name="package1", depends={"package5"}, opt_depends={"package2"})
-    package2 = FilesystemPackage(package_name="package2", depends={"package1"}, opt_depends=set())
-    package3 = FilesystemPackage(package_name="package3", depends=set(), opt_depends={"package1"})
+    package1 = FilesystemPackage(package_name="package1", depends={PackageDependency("package5")},
+                                 opt_depends={PackageDependency("package2")})
+    package2 = FilesystemPackage(package_name="package2", depends={PackageDependency("package1")}, opt_depends=set())
+    package3 = FilesystemPackage(package_name="package3", depends=set(), opt_depends={PackageDependency("package1")})
     package4 = FilesystemPackage(package_name="base", depends=set(), opt_depends=set())
-    package5 = FilesystemPackage(package_name="package5", depends={"package1"}, opt_depends=set())
+    package5 = FilesystemPackage(package_name="package5", depends={PackageDependency("package1")}, opt_depends=set())
     package6 = FilesystemPackage(package_name="package6", depends=set(), opt_depends=set())
 
     assert package_archive_ahriman._refine_dependencies({

@@ -21,7 +21,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ahriman.core.utils import trim_package
+from ahriman.models.package_dependency import PackageDependency
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -31,41 +31,31 @@ class FilesystemPackage:
 
     Attributes:
         package_name(str): package name
-        depends(set[str]): list of package dependencies
+        depends(set[PackageDependency]): list of package dependencies
         directories(list[Path]): list of directories this package contains
         files(list[Path]): list of files this package contains
-        opt_depends(set[str]): list of package optional dependencies
+        opt_depends(set[PackageDependency]): list of package optional dependencies
     """
 
     package_name: str
-    depends: set[str]
-    opt_depends: set[str]
+    depends: set[PackageDependency]
+    opt_depends: set[PackageDependency]
     directories: list[Path] = field(default_factory=list)
     files: list[Path] = field(default_factory=list)
 
-    def __post_init__(self) -> None:
+    def depends_on(self, provider: PackageDependency, *, include_optional: bool) -> bool:
         """
-        update dependencies list accordingly
-        """
-        object.__setattr__(self, "depends", {trim_package(package) for package in self.depends})
-        object.__setattr__(self, "opt_depends", {trim_package(package) for package in self.opt_depends})
-
-    def depends_on(self, package_name: str, *, include_optional: bool) -> bool:
-        """
-        check if package depends on given package name
+        check if the package depends on the specified provider
 
         Args:
-            package_name(str): package name to check dependencies
-            include_optional(bool): include optional dependencies to check
+            provider(PackageDependency): dependency provider
+            include_optional(bool): include optional dependencies in the check
 
         Returns:
-            bool: ``True`` in case if the given package in the dependencies lists
+            bool: ``True`` if the provider satisfies a dependency
         """
-        if package_name in self.depends:
-            return True
-        if include_optional and package_name in self.opt_depends:
-            return True
-        return False
+        dependencies = self.depends | self.opt_depends if include_optional else self.depends
+        return any(dependency.is_satisfied_by(provider) for dependency in dependencies)
 
     def is_root_package(self, packages: Iterable[FilesystemPackage], *, include_optional: bool) -> bool:
         """
@@ -81,9 +71,10 @@ class FilesystemPackage:
             bool: ``True`` if this package has no dependencies among the supplied packages, ignoring packages
             that have a required dependency on this package
         """
+        self_provider = PackageDependency(self.package_name)
         return not any(
             package
             for package in packages
-            if self.depends_on(package.package_name, include_optional=include_optional)
-            and not package.depends_on(self.package_name, include_optional=False)
+            if self.depends_on(PackageDependency(package.package_name), include_optional=include_optional)
+            and not package.depends_on(self_provider, include_optional=False)
         )

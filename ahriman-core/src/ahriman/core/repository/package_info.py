@@ -32,6 +32,7 @@ from ahriman.core.status import Client
 from ahriman.core.utils import list_flatmap, package_like
 from ahriman.models.changes import Changes
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency
 from ahriman.models.repository_id import RepositoryId
 from ahriman.models.repository_paths import RepositoryPaths
 
@@ -54,7 +55,7 @@ class PackageInfo(LazyLogging):
     reporter: Client
     repository_id: RepositoryId
 
-    def full_depends(self, package: Package, packages: Iterable[Package]) -> list[str]:
+    def full_depends(self, package: Package, packages: Iterable[Package]) -> list[PackageDependency]:
         """
         generate full dependencies list including transitive dependencies
 
@@ -63,28 +64,29 @@ class PackageInfo(LazyLogging):
             packages(Iterable[Package]): repository package list
 
         Returns:
-            list[str]: all dependencies of the package
+            list[PackageDependency]: all dependencies of the package, including version constraints
         """
-        dependencies = {}
+        dependencies: dict[str, list[PackageDependency]] = {}
         # load own package dependencies
         for package_base in packages:
             for name, repo_package in package_base.packages.items():
                 dependencies[name] = repo_package.depends
                 for provides in repo_package.provides:
-                    dependencies[provides] = repo_package.depends
+                    dependencies[provides.package_name] = repo_package.depends
         # load repository dependencies
         for database in self.pacman.handle.get_syncdbs():
             for pacman_package in database.pkgcache:
-                dependencies[pacman_package.name] = pacman_package.depends
+                required = [PackageDependency.parse(dependency) for dependency in pacman_package.depends]
+                dependencies[pacman_package.name] = required
                 for provides in pacman_package.provides:
-                    dependencies[provides] = pacman_package.depends
+                    dependencies[PackageDependency.parse(provides).package_name] = required
 
         result = set(package.depends)
-        current_depends: set[str] = set()
+        current_depends: set[PackageDependency] = set()
         while result != current_depends:
             current_depends = copy.deepcopy(result)
-            for package_name in current_depends:
-                result.update(dependencies.get(package_name, []))
+            for dependency in current_depends:
+                result.update(dependencies.get(dependency.package_name, []))
 
         return sorted(result)
 
@@ -234,5 +236,5 @@ class PackageInfo(LazyLogging):
         return [
             package
             for package in packages
-            if depends_on.intersection(self.full_depends(package, packages))
+            if depends_on.intersection(dependency.package_name for dependency in self.full_depends(package, packages))
         ]

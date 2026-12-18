@@ -30,8 +30,8 @@ class Leaf:
     tree leaf implementation
 
     Attributes:
-        dependencies(set[str]): list of package dependencies
-        items(list[str]): list of packages in this leaf including provides
+        dependencies(set[str]): package dependency names
+        items(list[str]): package names in this leaf including provides
         package(Package): leaf package properties
     """
 
@@ -42,8 +42,8 @@ class Leaf:
         """
         self.package = package
         # store frequently used properties
-        self.dependencies = package.depends_build
-        self.items = self.package.packages_full
+        self.dependencies = {dependency.package_name for dependency in package.depends_build}
+        self.items = [provider.package_name for provider in package.packages_full]
 
     def is_dependency(self, packages: Iterable[Leaf]) -> bool:
         """

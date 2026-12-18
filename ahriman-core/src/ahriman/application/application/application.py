@@ -17,13 +17,15 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 
 from ahriman.application.application.application_packages import ApplicationPackages
 from ahriman.application.application.application_repository import ApplicationRepository
+from ahriman.core.exceptions import UnknownPackageError
 from ahriman.core.formatters import UpdatePrinter
 from ahriman.models.build_plan import BuildPlan, BuildPlanReason
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency
 from ahriman.models.result import Result
 
 
@@ -53,21 +55,19 @@ class Application(ApplicationPackages, ApplicationRepository):
         :class:`ahriman.core.repository.repository.Repository` must be used instead.
     """
 
-    def _known_packages(self) -> set[str]:
+    def _known_packages(self) -> set[PackageDependency]:
         """
         load packages from repository and pacman repositories
 
         Returns:
-            set[str]: list of known packages
+            set[PackageDependency]: known packages and provides with their declared versions
         """
-        known_packages: set[str] = set()
+        known_packages: set[PackageDependency] = set()
         # local set
         # this action is not really needed in case if ``alpm.use_ahriman_cache`` set to yes, because pacman
         # will eventually contain all the local packages
         for base in self.repository.packages():
-            for package, properties in base.packages.items():
-                known_packages.add(package)
-                known_packages.update(properties.provides)
+            known_packages.update(base.packages_full)
         # known pacman databases
         known_packages.update(self.repository.pacman.packages())
         return known_packages
@@ -129,7 +129,7 @@ class Application(ApplicationPackages, ApplicationRepository):
         if not process_dependencies or not plan:
             return plan
 
-        def missing_dependencies(sources: Iterable[Package]) -> dict[str, str | None]:
+        def missing_dependencies(sources: list[Package]) -> dict[PackageDependency, str | None]:
             # append list of known packages with packages which are in current sources
             satisfied_packages = known_packages | {
                 single
@@ -141,18 +141,21 @@ class Application(ApplicationPackages, ApplicationRepository):
                 dependency: source.packager
                 for source in sources
                 for dependency in source.depends_build
-                if dependency not in satisfied_packages
+                if not any(dependency.is_satisfied_by(provider) for provider in satisfied_packages)
             }
 
         def new_packages(root: Package) -> dict[str, Package]:
             portion = {root.base: root}
-            while missing := missing_dependencies(portion.values()):
-                for package_name, packager in missing.items():
-                    if ((source_dir := self.repository.paths.cache_for(package_name)) / "PKGBUILD").is_file():
+            while missing := missing_dependencies(list(portion.values())):
+                for dependency, packager in missing.items():
+                    if ((source_dir := self.repository.paths.cache_for(dependency.package_name)) / "PKGBUILD").is_file():
                         # there is local cache, load package from it
                         leaf = Package.from_build(source_dir, self.repository.repository_id.architecture, packager)
                     else:
-                        leaf = Package.from_aur(package_name, packager, include_provides=True)
+                        leaf = Package.from_aur(dependency.package_name, packager, include_provides=True)
+                    if not any(dependency.is_satisfied_by(provider) for provider in leaf.packages_full):
+                        raise UnknownPackageError(dependency.view())
+
                     # for split packages we need to load all available subpackages here
                     if (existing := portion.get(leaf.base)) is not None:
                         leaf.packages.update(existing.packages)

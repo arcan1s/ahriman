@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 from ahriman.core.repository import Repository
 from ahriman.models.changes import Changes
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency, VersionBoundary
 
 
 def test_full_depends(repository: Repository, package_ahriman: Package, package_python_schedule: Package,
@@ -15,7 +16,9 @@ def test_full_depends(repository: Repository, package_ahriman: Package, package_
     """
     must extract all dependencies from the package
     """
-    package_python_schedule.packages[package_python_schedule.base].provides = ["python3-schedule"]
+    package_python_schedule.packages[package_python_schedule.base].provides = [
+        PackageDependency("python3-schedule"),
+    ]
 
     database_mock = MagicMock()
     database_mock.pkgcache = [pyalpm_package_ahriman]
@@ -24,9 +27,28 @@ def test_full_depends(repository: Repository, package_ahriman: Package, package_
 
     assert repository.full_depends(package_ahriman, [package_python_schedule]) == package_ahriman.depends
 
-    package_python_schedule.packages[package_python_schedule.base].depends = [package_ahriman.base]
+    package_python_schedule.packages[package_python_schedule.base].depends = [
+        PackageDependency(package_ahriman.base),
+    ]
     expected = sorted(set(package_python_schedule.depends + package_ahriman.depends))
     assert repository.full_depends(package_python_schedule, [package_python_schedule]) == expected
+
+
+def test_full_depends_versioned_names(repository: Repository, package_ahriman: Package,
+                                      package_python_schedule: Package) -> None:
+    """
+    must traverse versioned virtual dependencies by name and preserve constraints
+    """
+    package_ahriman.packages[package_ahriman.base].depends = [
+        PackageDependency("virtual", "9", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+    ]
+    provider = package_python_schedule.packages[package_python_schedule.base]
+    provider.provides = [PackageDependency("virtual", "1")]
+    provider.depends = [PackageDependency("system", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO)]
+    assert repository.full_depends(package_ahriman, [package_python_schedule]) == [
+        PackageDependency("system", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        PackageDependency("virtual", "9", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+    ]
 
 
 def test_load_archives(repository: Repository, package_ahriman: Package, package_python_schedule: Package,
