@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 from ahriman.core.repository import Repository
 from ahriman.models.changes import Changes
 from ahriman.models.package import Package
+from ahriman.models.package_dependency import PackageDependency
 
 
 def test_full_depends(repository: Repository, package_ahriman: Package, package_python_schedule: Package,
@@ -15,7 +16,9 @@ def test_full_depends(repository: Repository, package_ahriman: Package, package_
     """
     must extract all dependencies from the package
     """
-    package_python_schedule.packages[package_python_schedule.base].provides = ["python3-schedule"]
+    package_python_schedule.packages[package_python_schedule.base].provides = [
+        PackageDependency("python3-schedule"),
+    ]
 
     database_mock = MagicMock()
     database_mock.pkgcache = [pyalpm_package_ahriman]
@@ -24,7 +27,9 @@ def test_full_depends(repository: Repository, package_ahriman: Package, package_
 
     assert repository.full_depends(package_ahriman, [package_python_schedule]) == package_ahriman.depends
 
-    package_python_schedule.packages[package_python_schedule.base].depends = [package_ahriman.base]
+    package_python_schedule.packages[package_python_schedule.base].depends = [
+        PackageDependency(package_ahriman.base),
+    ]
     expected = sorted(set(package_python_schedule.depends + package_ahriman.depends))
     assert repository.full_depends(package_python_schedule, [package_python_schedule]) == expected
 

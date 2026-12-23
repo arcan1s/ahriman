@@ -30,7 +30,8 @@ from ahriman.core.alpm.pacman_database import PacmanDatabase
 from ahriman.core.alpm.pacman_handle import PacmanHandle
 from ahriman.core.configuration import Configuration
 from ahriman.core.log import LazyLogging
-from ahriman.core.utils import atomic_copy, trim_package
+from ahriman.core.utils import atomic_copy
+from ahriman.models.package_dependency import PackageDependency
 from ahriman.models.pacman_synchronization import PacmanSynchronization
 from ahriman.models.repository_id import RepositoryId
 
@@ -239,20 +240,20 @@ class Pacman(LazyLogging):
                 continue
             yield package
 
-    def packages(self) -> set[str]:
+    def packages(self) -> set[PackageDependency]:
         """
         get list of packages known for alpm
 
         Returns:
-            set[str]: list of package names
+            set[PackageDependency]: list of packages
         """
-        result: set[str] = set()
+        result = set()
         for database in self.handle.get_syncdbs():
             for package in database.pkgcache:
                 # package itself
-                result.add(package.name)
+                result.add(PackageDependency(package.name, package.version))
                 # provides list for meta-packages
-                result.update(trim_package(provides) for provides in package.provides)
+                result.update(PackageDependency.parse(provides, package.version) for provides in package.provides)
 
         return result
 
@@ -267,7 +268,7 @@ class Pacman(LazyLogging):
             Package: list of packages which were returned by the query
         """
         def is_package_provided(package: Package) -> bool:
-            provides = [trim_package(name) for name in package.provides]
+            provides = [PackageDependency.parse(name).package_name for name in package.provides]
             return package_name in provides
 
         for database in self.handle.get_syncdbs():

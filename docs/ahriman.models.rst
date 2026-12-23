@@ -156,6 +156,14 @@ ahriman.models.package module
    :no-undoc-members:
    :show-inheritance:
 
+ahriman.models.package\_dependency module
+-----------------------------------------
+
+.. automodule:: ahriman.models.package_dependency
+   :members:
+   :no-undoc-members:
+   :show-inheritance:
+
 ahriman.models.package\_description module
 ------------------------------------------
 

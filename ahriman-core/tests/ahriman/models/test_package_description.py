@@ -4,19 +4,6 @@ from ahriman.models.aur_package import AURPackage
 from ahriman.models.package_description import PackageDescription
 
 
-def test_post_init() -> None:
-    """
-    must trim versions and descriptions from packages list
-    """
-    assert PackageDescription(
-        depends=["a=1"],
-        make_depends=["b>=3"],
-        opt_depends=["c: a description"],
-        check_depends=["d=4"],
-        provides=["e=5"]
-    ) == PackageDescription(depends=["a"], make_depends=["b"], opt_depends=["c"], check_depends=["d"], provides=["e"])
-
-
 def test_filepath(package_description_ahriman: PackageDescription) -> None:
     """
     must generate correct filepath if set
@@ -44,6 +31,8 @@ def test_from_aur(package_description_ahriman: PackageDescription, aur_package_a
     actual.build_date = package_description_ahriman.build_date
     actual.filename = package_description_ahriman.filename
     actual.installed_size = package_description_ahriman.installed_size
+
+    assert actual == package_description_ahriman
 
 
 def test_from_json(package_description_ahriman: PackageDescription) -> None:

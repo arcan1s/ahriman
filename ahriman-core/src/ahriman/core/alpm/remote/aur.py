@@ -23,6 +23,7 @@ from ahriman.core.alpm.pacman import Pacman
 from ahriman.core.alpm.remote.remote import Remote
 from ahriman.core.exceptions import PackageInfoError, UnknownPackageError
 from ahriman.models.aur_package import AURPackage
+from ahriman.models.package_dependency import PackageDependency
 
 
 class AUR(Remote):
@@ -141,12 +142,17 @@ class AUR(Remote):
         Returns:
             list[AURPackage]: list of packages which match the criteria
         """
+        dependency = PackageDependency(package_name)
         return [
             package
             # search api provides reduced models
             for stub in self.package_search(package_name, pacman=pacman, search_by="provides")
-            # verity that found package actually provides it
-            if package_name in (package := self.package_info(stub.name, pacman=pacman)).provides
+            # verify that found package actually provides it
+            if (package := self.package_info(stub.name, pacman=pacman))
+            and any(
+                dependency.is_satisfied_by(PackageDependency.parse(provide, package.version))
+                for provide in package.provides
+            )
         ]
 
     def package_search(self, *keywords: str, pacman: Pacman | None, search_by: str | None) -> list[AURPackage]:
