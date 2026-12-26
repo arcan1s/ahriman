@@ -45,6 +45,14 @@ ahriman.application.lock module
    :no-undoc-members:
    :show-inheritance:
 
+ahriman.application.shell\_helpers module
+----------------------------------------
+
+.. automodule:: ahriman.application.shell_helpers
+   :members:
+   :no-undoc-members:
+   :show-inheritance:
+
 Module contents
 ---------------
 
