@@ -82,6 +82,20 @@ You can even configure logging as you wish, but kindly refer to python ``logging
 
 The application uses java concept to log messages, e.g. class ``Application`` imported from ``ahriman.application.application`` package will have logger called ``ahriman.application.application.Application``. In order to e.g. change logger name for whole application package it is possible to change values for ``ahriman.application`` package; thus editing ``ahriman`` logger configuration will change logging for whole application (unless there are overrides for another logger).
 
+How to use shell commands
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Run ``ahriman shell`` (or ``ahriman service-shell``) to open an interactive Python shell with helper functions available out of the box. These helpers use Python syntax:
+
+* ``ls()`` and ``cd("/path/to/directory")`` list directory entries and change the working directory.
+* ``cat("file")``, ``head("file")`` and ``tail("file")`` read a whole file, its first lines or its last lines.
+* ``find(pattern="*.log")`` and ``grep("pattern", "file")`` search for files and matching lines.
+* ``sh("uname -a")`` runs an external command and returns its standard output. It accepts a command string or a list of arguments, but does not interpret shell operators such as pipes or redirections.
+* ``packages()``, ``dependencies("package-base")``, ``logs("package-base")``, ``events()`` and ``paths()`` inspect packages, dependencies, build logs, audit events and configured repository paths.
+* ``repositories()`` lists available repositories, and ``use("aur", "x86_64")`` switches the active repository.
+* ``help(logs)`` shows documentation and arguments for a helper.
+* ``ahriman shell 'print(packages())'`` runs Python code directly from the command line for non-interactive use.
+
 Html customization
 ^^^^^^^^^^^^^^^^^^
 
