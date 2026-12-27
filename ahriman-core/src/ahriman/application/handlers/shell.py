@@ -20,10 +20,12 @@
 import argparse
 import sys
 
+from functools import wraps
 from pathlib import Path
 
 from ahriman.application.handlers.handler import Handler, SubParserAction
 from ahriman.application.interactive_shell import InteractiveShell
+from ahriman.application.shell_helpers import ShellHelpers
 from ahriman.core.configuration import Configuration
 from ahriman.core.formatters import StringPrinter
 from ahriman.models.repository_id import RepositoryId
@@ -53,11 +55,24 @@ class Shell(Handler):
             path = Path(sys.prefix) / "share" / "ahriman" / "templates" / "shell"
             StringPrinter(path.read_text(encoding="utf8"))(verbose=False)
 
-        local_variables = {
+        helpers = ShellHelpers(repository_id, configuration)
+        local_variables = helpers.namespace() | {
             "architecture": repository_id.architecture,
             "configuration": configuration,
             "repository_id": repository_id,
         }
+
+        @wraps(helpers.use)
+        def use(repository: str, architecture: str) -> RepositoryId:
+            selected = helpers.use(repository, architecture)
+            local_variables.update(
+                architecture=selected.architecture,
+                configuration=helpers.configuration,
+                repository_id=selected,
+            )
+            return selected
+
+        local_variables["use"] = use
         console = InteractiveShell(locals=local_variables)
 
         match args.code:

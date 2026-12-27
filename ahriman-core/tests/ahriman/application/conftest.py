@@ -6,6 +6,7 @@ from pytest_mock import MockerFixture
 from ahriman.application.application import Application
 from ahriman.application.help_formatter import _HelpFormatter
 from ahriman.application.lock import Lock
+from ahriman.application.shell_helpers import ShellHelpers
 from ahriman.core.configuration import Configuration
 from ahriman.core.database import SQLite
 from ahriman.core.repository import Repository
@@ -57,3 +58,21 @@ def lock(args: argparse.Namespace, configuration: Configuration) -> Lock:
     """
     _, repository_id = configuration.check_loaded()
     return Lock(args, repository_id, configuration)
+
+
+@pytest.fixture
+def shell_helpers(configuration: Configuration, application: Application) -> ShellHelpers:
+    """
+    shell helpers fixture
+
+    Args:
+        configuration(Configuration): configuration fixture
+        application(Application): application fixture
+
+    Returns:
+        ShellHelpers: helpers for the configured repository
+    """
+    _, repository_id = configuration.check_loaded()
+    helpers = ShellHelpers(repository_id, configuration)
+    helpers._application = application
+    return helpers
