@@ -271,7 +271,7 @@ Some packages require source files which cannot be downloaded automatically, e.g
 
 The files must be readable by the ``ahriman`` user. The command accepts a package base name, including for split packages, and one or more files. File names must match the names expected by the ``source`` array in the ``PKGBUILD``, including any explicit aliases. Importing a file with the same name replaces the cached file.
 
-If the package cache directory does not exist, the service looks up the registered package and fetches its stored remote before copying the files. Add the package to the service before importing sources. Use ``-a`` and ``-r`` to select the architecture and repository if required. For packages imported from a local ``PKGBUILD``, the cache is initialized during package addition.
+The command creates the package cache directory if needed and copies the files into it. Sources can be imported before adding the package to the service. Importing sources does not look up the package or fetch its remote. The cache is shared across repositories and architectures, so no repository or architecture selection is needed.
 
 After importing the files, build or rebuild the package as usual. The service uses the cached sources for builds and VCS version checks. Source checksums are still validated by ``makepkg``.
 
