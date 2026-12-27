@@ -30,6 +30,7 @@ from ahriman.application.application import Application
 from ahriman.core.configuration import Configuration
 from ahriman.core.repository import Explorer
 from ahriman.core.utils import check_output
+from ahriman.models.build_status import BuildStatusEnum
 from ahriman.models.dependencies import Dependencies
 from ahriman.models.event import Event
 from ahriman.models.log_record import LogRecord
@@ -275,17 +276,23 @@ class ShellHelpers:
         )
         return {name: getattr(self, name) for name in names}
 
-    def packages(self, package_base: str | None = None) -> list[Package]:
+    def packages(self, package_base: str | None = None, status: BuildStatusEnum | str | None = None) -> list[Package]:
         """
         get packages
 
         Args:
             package_base(str | None): package base to get (Default value = None)
+            status(BuildStatusEnum | str | None, optional): build status to filter by (Default value = None)
 
         Returns:
             list[Package]: list of current package descriptors
         """
-        return [package for package, _ in self.application.reporter.package_get(package_base)]
+        status = status and BuildStatusEnum(status)
+        return [
+            package
+            for package, build_status in self.application.reporter.package_get(package_base)
+            if status is None or build_status.status == status
+        ]
 
     def paths(self) -> RepositoryPaths:
         """

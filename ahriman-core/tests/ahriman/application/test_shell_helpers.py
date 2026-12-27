@@ -5,6 +5,7 @@ from pathlib import Path
 from pytest_mock import MockerFixture
 
 from ahriman.application.shell_helpers import ShellHelpers
+from ahriman.models.build_status import BuildStatus
 from ahriman.models.package import Package
 from ahriman.models.repository_id import RepositoryId
 
@@ -205,22 +206,34 @@ def test_namespace(shell_helpers: ShellHelpers) -> None:
     assert shell_helpers.namespace() == expected
 
 
-def test_packages(shell_helpers: ShellHelpers, mocker: MockerFixture) -> None:
+def test_packages(shell_helpers: ShellHelpers, package_ahriman: Package, mocker: MockerFixture) -> None:
     """
     must extract packages from status records
     """
-    packages_mock = mocker.patch("ahriman.core.status.local_client.LocalClient.package_get")
-    shell_helpers.packages()
+    packages_mock = mocker.patch("ahriman.core.status.local_client.LocalClient.package_get",
+                                 return_value=[(package_ahriman, BuildStatus())])
+    assert shell_helpers.packages() == [package_ahriman]
     packages_mock.assert_called_once_with(None)
 
 
 def test_packages_filtered(shell_helpers: ShellHelpers, package_ahriman: Package, mocker: MockerFixture) -> None:
     """
-    must forward exact package base filters
+    must forward package base filters
     """
     packages_mock = mocker.patch("ahriman.core.status.local_client.LocalClient.package_get")
     shell_helpers.packages(package_ahriman.base)
     packages_mock.assert_called_once_with(package_ahriman.base)
+
+
+def test_packages_status_filtered(shell_helpers: ShellHelpers, package_ahriman: Package,
+                                  mocker: MockerFixture) -> None:
+    """
+    must apply status filtering
+    """
+    mocker.patch("ahriman.core.status.local_client.LocalClient.package_get",
+                 return_value=[(package_ahriman, BuildStatus())])
+
+    assert shell_helpers.packages(package_ahriman.base, "success") == []
 
 
 def test_paths(shell_helpers: ShellHelpers) -> None:
