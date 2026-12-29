@@ -150,7 +150,7 @@ class AUR(Remote):
             # verify that found package actually provides it
             if (package := self.package_info(stub.name, pacman=pacman))
             and any(
-                dependency.is_satisfied_by(PackageDependency.parse(provide, package.version))
+                dependency.is_satisfied_by(PackageDependency.parse(provide))
                 for provide in package.provides
             )
         ]

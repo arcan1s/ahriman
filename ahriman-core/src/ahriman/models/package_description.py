@@ -113,7 +113,7 @@ class PackageDescription:
             check_depends=[PackageDependency.parse(entry) for entry in package.check_depends],
             description=package.description,
             licenses=package.license,
-            provides=[PackageDependency.parse(entry, package.version) for entry in package.provides],
+            provides=[PackageDependency.parse(entry) for entry in package.provides],
             url=package.url,
         )
 
@@ -170,7 +170,7 @@ class PackageDescription:
             groups=package.groups,
             installed_size=package.isize,
             licenses=package.licenses,
-            provides=[PackageDependency.parse(entry, package.version) for entry in package.provides],
+            provides=[PackageDependency.parse(entry) for entry in package.provides],
             url=package.url,
         )
 

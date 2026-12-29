@@ -254,3 +254,129 @@ def test_with_dependencies_source_version_remote_incompatible(application: Appli
     plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
     assert not application.with_dependencies(plan, process_dependencies=True)
     failed_mock.assert_called_once_with(package_ahriman.base)
+
+
+def test_with_dependencies_known_version(application: Application, package_ahriman: Package,
+                                         mocker: MockerFixture) -> None:
+    """
+    must skip fetching dependencies satisfied by known versions
+    """
+    package_ahriman.packages = {
+        package_ahriman.base: PackageDescription(depends=[
+            PackageDependency("virtual", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        ]),
+    }
+    mocker.patch("ahriman.application.application.Application._known_packages",
+                 return_value={PackageDependency("virtual", "3")})
+    remote_mock = mocker.patch("ahriman.models.package.Package.from_aur")
+    local_mock = mocker.patch("ahriman.models.package.Package.from_build")
+
+    plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
+    assert application.with_dependencies(plan, process_dependencies=True).packages == [package_ahriman]
+    remote_mock.assert_not_called()
+    local_mock.assert_not_called()
+
+
+def test_with_dependencies_cached_version(application: Application, package_ahriman: Package,
+                                          package_python_schedule: Package, mocker: MockerFixture) -> None:
+    """
+    must append a compatible cached provider
+    """
+    package_ahriman.packages = {
+        package_ahriman.base: PackageDescription(depends=[
+            PackageDependency("virtual", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        ]),
+    }
+    package_python_schedule.packages = {
+        package_python_schedule.base: PackageDescription(provides=[PackageDependency("virtual", "3")]),
+    }
+    mocker.patch("ahriman.application.application.Application._known_packages", return_value=set())
+    mocker.patch("pathlib.Path.is_file", return_value=True)
+    local_mock = mocker.patch("ahriman.models.package.Package.from_build", return_value=package_python_schedule)
+    mocker.patch("ahriman.core.status.Client.set_unknown")
+
+    plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
+    result = application.with_dependencies(plan, process_dependencies=True)
+    assert result.packages == [package_ahriman, package_python_schedule]
+    local_mock.assert_called_once_with(application.repository.paths.cache_for("virtual"),
+                                       "x86_64", package_ahriman.packager)
+
+
+def test_with_dependencies_cached_version_incompatible(application: Application, package_ahriman: Package,
+                                                       package_python_schedule: Package, mocker: MockerFixture) -> None:
+    """
+    must reject an incompatible cached virtual version even if the package version is newer
+    """
+    package_ahriman.packages = {
+        package_ahriman.base: PackageDescription(depends=[
+            PackageDependency("virtual", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        ]),
+    }
+    package_python_schedule.version = "9"
+    package_python_schedule.packages = {
+        package_python_schedule.base: PackageDescription(provides=[PackageDependency("virtual", "1")]),
+    }
+    mocker.patch("ahriman.application.application.Application._known_packages", return_value=set())
+    mocker.patch("pathlib.Path.is_file", return_value=True)
+    mocker.patch("ahriman.models.package.Package.from_build", return_value=package_python_schedule)
+    failed_mock = mocker.patch("ahriman.core.status.Client.set_failed")
+
+    plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
+    assert not application.with_dependencies(plan, process_dependencies=True)
+    failed_mock.assert_called_once_with(package_ahriman.base)
+
+
+def test_with_dependencies_transitive_version(application: Application, package_ahriman: Package,
+                                              package_python_schedule: Package, package_tpacpi_bat_git: Package,
+                                              mocker: MockerFixture) -> None:
+    """
+    must fetch a transitive dependency when its known version is too old
+    """
+    package_ahriman.packages = {
+        package_ahriman.base: PackageDescription(depends=[
+            PackageDependency("virtual", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        ]),
+    }
+    package_python_schedule.packages = {
+        package_python_schedule.base: PackageDescription(
+            provides=[PackageDependency("virtual", "3")],
+            make_depends=[
+                PackageDependency(package_tpacpi_bat_git.base, "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+            ],
+        ),
+    }
+    package_tpacpi_bat_git.version = "2"
+    package_tpacpi_bat_git.packages = {package_tpacpi_bat_git.base: PackageDescription()}
+    packages = {"virtual": package_python_schedule, package_tpacpi_bat_git.base: package_tpacpi_bat_git}
+    mocker.patch("ahriman.application.application.Application._known_packages",
+                 return_value={PackageDependency(package_tpacpi_bat_git.base, "1")})
+    mocker.patch("pathlib.Path.is_file", return_value=False)
+    mocker.patch("ahriman.models.package.Package.from_aur", side_effect=lambda name, *args, **kwargs: packages[name])
+    mocker.patch("ahriman.core.status.Client.set_unknown")
+
+    plan = BuildPlan().update([package_ahriman], BuildPlanReason.REGULAR_UPDATE)
+    result = application.with_dependencies(plan, process_dependencies=True)
+    assert result.packages == [package_ahriman, package_python_schedule, package_tpacpi_bat_git]
+
+
+def test_with_dependencies_selected_provider(application: Application, package_ahriman: Package,
+                                             package_python_schedule: Package, mocker: MockerFixture) -> None:
+    """
+    must use a compatible selected provider without requiring an AUR lookup
+    """
+    package_ahriman.packages = {
+        package_ahriman.base: PackageDescription(depends=[
+            PackageDependency("virtual", "2", VersionBoundary.GREATER_THAN_OR_EQUAL_TO),
+        ]),
+    }
+    package_python_schedule.packages = {
+        package_python_schedule.base: PackageDescription(provides=[PackageDependency("virtual", "3")]),
+    }
+    mocker.patch("ahriman.application.application.Application._known_packages", return_value=set())
+    mocker.patch("pathlib.Path.is_file", return_value=False)
+    remote_mock = mocker.patch("ahriman.models.package.Package.from_aur", return_value=package_python_schedule)
+
+    plan = BuildPlan().update([package_ahriman, package_python_schedule], BuildPlanReason.REGULAR_UPDATE)
+    result = application.with_dependencies(plan, process_dependencies=True)
+    assert result.packages == [package_ahriman, package_python_schedule]
+    remote_mock.assert_not_called()

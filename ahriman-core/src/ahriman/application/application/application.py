@@ -130,10 +130,10 @@ class Application(ApplicationPackages, ApplicationRepository):
             return plan
 
         def missing_dependencies(sources: list[Package]) -> dict[PackageDependency, str | None]:
-            # append list of known packages with packages which are in current sources
+            # include selected packages as well as dependencies discovered for the current root
             satisfied_packages = known_packages | {
                 single
-                for source in sources
+                for source in sources + list(plan)
                 for single in source.packages_full
             }
 

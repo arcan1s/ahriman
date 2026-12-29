@@ -253,7 +253,7 @@ class Pacman(LazyLogging):
                 # package itself
                 result.add(PackageDependency(package.name, package.version))
                 # provides list for meta-packages
-                result.update(PackageDependency.parse(provides, package.version) for provides in package.provides)
+                result.update(PackageDependency.parse(provides) for provides in package.provides)
 
         return result
 

@@ -86,14 +86,12 @@ class PackageDependency:
     version_boundary: VersionBoundary = VersionBoundary.EQUAL_TO
 
     @classmethod
-    def parse(cls, source: str, version: str | None = None) -> Self:
+    def parse(cls, source: str) -> Self:
         """
         parse package dependency from raw PKGBUILD value
 
         Args:
             source(str): pkgbuild value for the dependency
-            version(str | None, optional): default version to be applied if none available from source string
-                (Default value = Nonne)
 
         Returns:
             Self: parsed package dependency entry
@@ -106,7 +104,7 @@ class PackageDependency:
             return cls(name, version, boundary)
 
         # no version boundary found, use source as value
-        return cls(source, version)
+        return cls(source)
 
     def is_satisfied_by(self, provider: PackageDependency) -> bool:
         """

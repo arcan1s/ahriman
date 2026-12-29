@@ -271,20 +271,17 @@ class Package(LazyLogging):
             )
             for package, properties in pkgbuild.packages().items()
         }
-        version = full_version(pkgbuild.get("epoch"), pkgbuild["pkgver"], pkgbuild["pkgrel"])
-
-        remote = RemoteSource(
-            source=PackageSource.LOCAL,
-            git_url=path.absolute().as_uri(),
-            web_url=None,
-            path=".",
-            branch="master",
-        )
 
         return cls(
             base=pkgbuild["pkgbase"],
-            version=version,
-            remote=remote,
+            version=full_version(pkgbuild.get("epoch"), pkgbuild["pkgver"], pkgbuild["pkgrel"]),
+            remote=RemoteSource(
+                source=PackageSource.LOCAL,
+                git_url=path.absolute().as_uri(),
+                web_url=None,
+                path=".",
+                branch="master",
+            ),
             packages=packages,
             packager=packager,
         )
