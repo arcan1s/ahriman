@@ -34,6 +34,9 @@ _shtab_ahriman_commands() {
     package-pkgbuild-remove:'remove the package PKGBUILD stored remotely'
     package-remove:'remove package from the repository'
     package-rollback:'rollback package to specified version from archives'
+    package-source-add:'import package source files locally'
+    package-source-list:'list package source cache entries'
+    package-source-remove:'remove package source cache'
     package-status:'request status of the package'
     package-status-remove:'remove the package from the status page'
     package-status-update:'update package status on the status page'
@@ -374,6 +377,31 @@ _shtab_ahriman_package_rollback_options=(
 
 # guard to ensure default positional specs are added only once per session
 _shtab_ahriman_package_rollback_defaults_added=0
+
+_shtab_ahriman_package_source_add_options=(
+  "(- : *)"{-h,--help}"[show this help message and exit]"
+  ":package base:"
+  "(*):local files to import:"
+)
+
+# guard to ensure default positional specs are added only once per session
+_shtab_ahriman_package_source_add_defaults_added=0
+
+_shtab_ahriman_package_source_list_options=(
+  "(- : *)"{-h,--help}"[show this help message and exit]"
+  ":package base:"
+)
+
+# guard to ensure default positional specs are added only once per session
+_shtab_ahriman_package_source_list_defaults_added=0
+
+_shtab_ahriman_package_source_remove_options=(
+  "(- : *)"{-h,--help}"[show this help message and exit]"
+  ":package base:"
+)
+
+# guard to ensure default positional specs are added only once per session
+_shtab_ahriman_package_source_remove_defaults_added=0
 
 _shtab_ahriman_package_status_options=(
   "(- : *)"{-h,--help}"[show this help message and exit]"
@@ -1027,6 +1055,9 @@ _shtab_ahriman() {
         package-pkgbuild-remove) _arguments -C -s $_shtab_ahriman_package_pkgbuild_remove_options ;;
         package-remove) _arguments -C -s $_shtab_ahriman_package_remove_options ;;
         package-rollback) _arguments -C -s $_shtab_ahriman_package_rollback_options ;;
+        package-source-add) _arguments -C -s $_shtab_ahriman_package_source_add_options ;;
+        package-source-list) _arguments -C -s $_shtab_ahriman_package_source_list_options ;;
+        package-source-remove) _arguments -C -s $_shtab_ahriman_package_source_remove_options ;;
         package-status) _arguments -C -s $_shtab_ahriman_package_status_options ;;
         package-status-remove) _arguments -C -s $_shtab_ahriman_package_status_remove_options ;;
         package-status-update) _arguments -C -s $_shtab_ahriman_package_status_update_options ;;

@@ -1,9 +1,9 @@
-.TH AHRIMAN "1" "2026\-11\-30" "ahriman 2.24.0" "ArcH linux ReposItory MANager"
+.TH AHRIMAN "1" "2026\-12\-30" "ahriman 2.25.0" "ArcH linux ReposItory MANager"
 .SH NAME
 ahriman \- ArcH linux ReposItory MANager
 .SH SYNOPSIS
 .B ahriman
-[-h] [-a ARCHITECTURE] [-c CONFIGURATION] [--force] [-l LOCK] [--log-handler {console,syslog,journald}] [-q] [--report | --no-report] [-r REPOSITORY] [--unsafe] [-V] [--wait-timeout WAIT_TIMEOUT] {add,aur-search,check,clean,config,config-validate,copy,daemon,help,help-commands-unsafe,help-updates,help-version,init,key-import,package-add,package-archives,package-changes,package-changes-remove,package-copy,package-hold,package-pkgbuild,package-pkgbuild-remove,package-remove,package-rollback,package-status,package-status-remove,package-status-update,package-unhold,package-update,patch-add,patch-list,patch-remove,patch-set-add,rebuild,remove,remove-unknown,repo-backup,repo-check,repo-clean,repo-config,repo-config-validate,repo-create-keyring,repo-create-mirrorlist,repo-daemon,repo-init,repo-rebuild,repo-remove-unknown,repo-report,repo-restore,repo-setup,repo-sign,repo-statistics,repo-status-update,repo-sync,repo-tree,repo-triggers,repo-update,report,run,search,service-clean,service-config,service-config-validate,service-key-import,service-repositories,service-run,service-setup,service-shell,service-tree-migrate,setup,shell,sign,status,status-update,sync,update,user-add,user-list,user-remove,version,web,web-reload} ...
+[-h] [-a ARCHITECTURE] [-c CONFIGURATION] [--force] [-l LOCK] [--log-handler {console,syslog,journald}] [-q] [--report | --no-report] [-r REPOSITORY] [--unsafe] [-V] [--wait-timeout WAIT_TIMEOUT] {add,aur-search,check,clean,config,config-validate,copy,daemon,help,help-commands-unsafe,help-updates,help-version,init,key-import,package-add,package-archives,package-changes,package-changes-remove,package-copy,package-hold,package-pkgbuild,package-pkgbuild-remove,package-remove,package-rollback,package-source-add,package-source-list,package-source-remove,package-status,package-status-remove,package-status-update,package-unhold,package-update,patch-add,patch-list,patch-remove,patch-set-add,rebuild,remove,remove-unknown,repo-backup,repo-check,repo-clean,repo-config,repo-config-validate,repo-create-keyring,repo-create-mirrorlist,repo-daemon,repo-init,repo-rebuild,repo-remove-unknown,repo-report,repo-restore,repo-setup,repo-sign,repo-statistics,repo-status-update,repo-sync,repo-tree,repo-triggers,repo-update,report,run,search,service-clean,service-config,service-config-validate,service-key-import,service-repositories,service-run,service-setup,service-shell,service-tree-migrate,setup,shell,sign,status,status-update,sync,update,user-add,user-list,user-remove,version,web,web-reload} ...
 .SH DESCRIPTION
 ArcH linux ReposItory MANager
 
@@ -100,6 +100,15 @@ remove package
 .TP
 \fBahriman\fR \fI\,package\-rollback\/\fR
 rollback package
+.TP
+\fBahriman\fR \fI\,package\-source\-add\/\fR
+import package source files
+.TP
+\fBahriman\fR \fI\,package\-source\-list\/\fR
+list package source cache entries
+.TP
+\fBahriman\fR \fI\,package\-source\-remove\/\fR
+remove package source cache
 .TP
 \fBahriman\fR \fI\,package\-status\/\fR
 get package status
@@ -448,6 +457,33 @@ hold package afterwards
 .TP
 \fB\-u\fR \fI\,USERNAME\/\fR, \fB\-\-username\fR \fI\,USERNAME\/\fR
 build as user
+
+.SH COMMAND \fI\,'ahriman package\-source\-add'\/\fR
+usage: ahriman package\-source\-add [\-h] package source [source ...]
+
+import package source files locally
+
+.TP
+\fBpackage\fR
+package base
+
+.TP
+\fBsource\fR
+local files to import
+
+.SH COMMAND \fI\,'ahriman package\-source\-list'\/\fR
+usage: ahriman package\-source\-list [\-h] package
+
+.TP
+\fBpackage\fR
+package base
+
+.SH COMMAND \fI\,'ahriman package\-source\-remove'\/\fR
+usage: ahriman package\-source\-remove [\-h] package
+
+.TP
+\fBpackage\fR
+package base
 
 .SH COMMAND \fI\,'ahriman package\-status'\/\fR
 usage: ahriman package\-status [\-h] [\-\-ahriman] [\-e] [\-\-info | \-\-no\-info] [\-s {unknown,pending,building,failed,success}]
