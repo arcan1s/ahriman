@@ -30,14 +30,14 @@ class ShellTemplate(Template):
     bash expansion
     """
 
-    braceidpattern = r"(?a:[_a-z0-9][^}]*)"
+    braceidpattern = r"(?a:[_a-z0-9](?:[^{}]|\$\{[^{}]*\})*)"
 
     _REMOVE_BACK = re.compile(r"^(?P<key>\w+)%(?P<pattern>.+)$")
     _REMOVE_FRONT = re.compile(r"^(?P<key>\w+)#(?P<pattern>.+)$")
-    _REPLACE = re.compile(r"^(?P<key>\w+)/(?P<pattern>.+)/(?P<replacement>.+)$")
+    _REPLACE = re.compile(r"^(?P<key>\w+)/(?P<pattern>/?[^/]+)/(?P<replacement>.*)$")
 
     @staticmethod
-    def _remove_back(source: str, pattern: str, *, greedy: bool) -> str:
+    def _remove_back(source: str, pattern: str, _: str = "", *, greedy: bool) -> str:
         """
         resolve "${var%(%)pattern}" constructions
 
@@ -64,7 +64,7 @@ class ShellTemplate(Template):
         return result
 
     @staticmethod
-    def _remove_front(source: str, pattern: str, *, greedy: bool) -> str:
+    def _remove_front(source: str, pattern: str, _: str = "", *, greedy: bool) -> str:
         """
         resolve "${var#(#)pattern}" constructions
 
@@ -143,10 +143,9 @@ class ShellTemplate(Template):
                         # replace pattern with non-greedy
                         pattern = m.group("pattern").removeprefix(greediness)
                         greedy = m.group("pattern").startswith(greediness)
-                        # gather all additional args
-                        args = {key: value for key, value in m.groupdict().items() if key not in ("key", "pattern")}
+                        replacement = ShellTemplate(m.groupdict().get("replacement", "")).shell_substitute(variables)
 
-                        yield identifier, function(source, pattern, **args, greedy=greedy)
+                        yield identifier, function(source, pattern, replacement, greedy=greedy)
                         break
 
         kwargs.update(mapping)
