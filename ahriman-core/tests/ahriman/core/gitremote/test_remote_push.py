@@ -25,6 +25,7 @@ def test_package_update(local_client: Client, configuration: Configuration, pack
     mocker.patch("pathlib.Path.is_file", autospec=True, side_effect=lambda p: p == Path(".gitignore"))
     glob_mock = mocker.patch("pathlib.Path.glob", return_value=[Path(".git"), Path(".gitignore")])
     rmtree_mock = mocker.patch("shutil.rmtree")
+    mkdir_mock = mocker.patch("pathlib.Path.mkdir", autospec=True)
     unlink_mock = mocker.patch("pathlib.Path.unlink")
     fetch_mock = mocker.patch("ahriman.core.build_tools.sources.Sources.fetch")
     patches_mock = mocker.patch("ahriman.core.status.local_client.LocalClient.package_patches_get",
@@ -38,6 +39,7 @@ def test_package_update(local_client: Client, configuration: Configuration, pack
         MockCall(local / package_ahriman.base, ignore_errors=True),
         MockCall(Path(".git")),
     ])
+    mkdir_mock.assert_called_once_with(local / package_ahriman.base)
     unlink_mock.assert_called_once_with()
     fetch_mock.assert_called_once_with(pytest.helpers.anyvar(int), package_ahriman.remote)
     patches_mock.assert_called_once_with(package_ahriman.base, None)
