@@ -209,6 +209,7 @@ export default function PackageTable(): React.JSX.Element {
                     table.setSelectionModel([...model.ids].map(String));
                 }
             }}
+            pageSizeOptions={[10, 25, 50, 100]}
             paginationModel={table.paginationModel}
             rowSelectionModel={{ type: "include", ids: new Set<GridRowId>(table.selectionModel) }}
             rows={table.rows}
